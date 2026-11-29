@@ -60,7 +60,10 @@ no PR title or body, no "the author says", no hints about what you think is wron
 >    new status boolean or nullable beside an existing status (a second implicit state machine); a
 >    `switch`/`match` over a union without an exhaustive `never` default; a state write from a second
 >    place with no guard on the current value.
-> 10. Anything else that breaks a caller you can find by grep.
+> 10. Contract and laws: a changed algorithm, cache, retry loop, merge, parser or rewrite whose
+>    termination, idempotence, order-independence, determinism or stated bound no longer holds;
+>    give the input or interleaving that breaks it.
+> 11. Anything else that breaks a caller you can find by grep.
 >
 > Report format, nothing else: a ranked list, most severe first. Each finding has: severity
 > (Important / Nit / Pre-existing: not the author's to fix), `path:line` at head, one sentence of what is wrong, a concrete failure

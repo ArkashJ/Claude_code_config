@@ -93,11 +93,11 @@
     "stripe@anthropic-plugin-directory": [
       {
         "scope": "user",
-        "installPath": "/Users/arkashjain/.claude/plugins/cache/anthropic-plugin-directory/stripe/0.13.0-72e7e79e08e2",
-        "version": "0.13.0-72e7e79e08e2",
+        "installPath": "/Users/arkashjain/.claude/plugins/cache/anthropic-plugin-directory/stripe/0.15.3-b5f75dec8e14",
+        "version": "0.15.3-b5f75dec8e14",
         "installedAt": "2026-11-20T15:13:46.791Z",
-        "lastUpdated": "2026-11-20T15:13:46.791Z",
-        "gitCommitSha": "72e7e79e08e245063e87d61f60340e55e54c68f4",
+        "lastUpdated": "2026-11-24T04:34:12.314Z",
+        "gitCommitSha": "b5f75dec8e1400fa0cc935d61250c2073e38ebc7",
         "directoryRepositoryKey": "github.com/stripe/ai#providers/claude/plugin"
       }
     ]

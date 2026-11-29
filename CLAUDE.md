@@ -40,6 +40,10 @@ A `WHERE outcome = X` drops the complement as silently as `| head`: count both s
 - **haiku**: enumeration, counts, file moves, ticking checklists, status collection.
 - **sonnet**: builders, verifiers, parsers, well-specified implementation lanes.
 - **opus**: money, locks, migrations, legal/finance reading, architecture, the adversary.
+<!-- claude-only:begin -->
+- **fable**: formal derivation in any domain, money and locks included (`/derive`); opus refutes it;
+  a well-specified implementation from it goes to sonnet.
+<!-- claude-only:end -->
 
 Subagents run in the foreground. Each brief carries the shell rules below, ONE output path, and the
 exact proof command. One worktree per writing agent; no file-set overlap between lanes.
@@ -157,6 +161,59 @@ type, and proof; the recovery states left alone with their exits; "no new implic
 Stop after the high-impact rows.
 <!-- state-rules:end -->
 
+## Formal method — derive, don't guess
+
+The implementation is a hypothesis about a contract. Reconstruct the problem from observable
+behaviour, derive the smallest structure that satisfies it, then show the code refines it.
+
+**When it applies.** Algorithms, protocols, concurrency or scheduling, caches and incremental
+computation, compilers, parsers and rewriters, money or auth, any performance or optimality claim.
+Otherwise skip: renames, copy, plumbing. Proportional: a small change gets a few lines of contract
+(inputs, outputs, invariant, bound) in the commit or PR; the full loop runs on `/derive`, on
+request, or when an error would lose data, money or access.
+
+1. **Contract.** Definitions, assumptions, and observable behaviour as formal statements: pre/post,
+   safety, liveness, and, where secrets, nondeterminism or multiple runs matter, hyperproperties
+   (determinism, noninterference, leakage) checked by self-composition. Find the weakest
+   assumption that still gives the guarantee; report a failure as its minimal violation.
+   Produces: the specification.
+2. **Prior work and limits.** Search theorems, bounds and open problems before designing or
+   claiming novelty, querying the abstract problem only (no project names). Cite only sources read
+   this session (URL + theorem); a recalled result is labelled `recalled, unverified`. Derive or
+   cite lower bounds on time, state, communication, synchronization, memory traffic and dispatch,
+   each with its machine model; a gap above a bound is a weak implementation. Produces: bounds.
+3. **Model.** Pick the representation that shortens the proof: operational, denotational, algebraic
+   or transition system. List 2+ competing models of what the code does, each with the observation
+   that would falsify it. Start from the coarsest abstraction; on a counterexample decide spurious
+   or concrete and refine minimally. Behaviour the model cannot express is labelled an abstraction
+   limit or an implementation limit. Produces: falsifiable hypotheses and the model.
+4. **Minimize.** Quotient state by observational equivalence; compute the minimum information
+   carried between execution points; delete or derive the rest. Give a canonical form with its
+   algorithm, or name the obstruction. Produces: minimal state, behaviour proved preserved.
+5. **Laws.** Name the algebra (monoid, lattice, group, category) and let its laws replace
+   computation. Fixed points: ordering, continuity, least fixed point, widening and narrowing.
+   Optimizations are rewrite rules with termination, confluence and normal forms. Incremental: map
+   input deltas to output deltas and say when maintenance beats recompute. Produces: the laws.
+6. **Progress.** Termination by ranking function (ordinal where needed), or divergence
+   characterized. Under concurrency, say which of fairness, latency, starvation-freedom and
+   throughput are promised and which cannot coexist. Produces: the liveness argument.
+7. **Derive.** Write the minimal implementation and prove it refines the contract; each lowering
+   (IR, compilation, serialization) carries an obligation preserving contextual equivalence. State
+   the largest class of changes that needs no re-proof. Produces: code and its obligations.
+8. **Enforce and test.** Contracts are checkable: type > constructor > static check > runtime check
+   at the trust boundary, per the state rules. Choose proof or check by cost at fixed correctness.
+   Between competing models run the smallest experiment that eliminates a whole family: an
+   assertion in an existing end-to-end journey, a type-level rejection, or a throwaway script in
+   `$TMPDIR` whose script, command, seed and output go in the PR or commit body; never a new test
+   file. Produces: the enforcement map.
+9. **Label.** Every claim is proved-mechanized (tool + command: type checker, TLA+, Alloy, Dafny,
+   Lean, z3), proved-paper (argument written out, survived refutation), tested (command + seed)
+   or conjectured; counterexamples are minimized; gaps are stated precisely.
+
+**Deliverable** (conversation, commit or PR, never a new file): specification, falsifiable
+hypotheses, proofs or minimized counterexamples, complexity with its machine model, verification
+strategy, and the derived implementation.
+
 ## Repo hygiene, docs and testing — house rules
 
 - **Worktrees are disposable.** Remove yours as soon as its work is merged or abandoned
@@ -244,8 +301,10 @@ to grep only when LSP returns nothing useful.
 - `/structure` = `qa STRUCTURE`: whole-repo state audit (`structure.py` counts sites per class first).
   The state rules above are generated; edit `~/.claude/skills/qa/state-rules.md`, then
   `python3 ~/.claude/skills/qa/state_rules.py apply --global` (claude-sync does this on push).
+- `/derive` (derives in a fable agent): the formal method above on a module, function or
+  question; ends with a cold opus refutation.
 - Session commands: `/start` (open a session), `/wrap` (close a session; pair with `harvest`) and
   `/mission` (long autonomous runs, with its own per-phase wrap), `/refute-pr` (cold adversarial PR review).
-  `~/.claude/commands/.codex/sync.sh` mirrors those four to Codex and generates `~/.codex/AGENTS.md`
+  `~/.claude/commands/.codex/sync.sh` mirrors those four and `/derive` to Codex and generates `~/.codex/AGENTS.md`
   from this file (minus the claude-only blocks) plus `commands/.codex/AGENTS.codex-extra`.
 <!-- claude-only:end -->
