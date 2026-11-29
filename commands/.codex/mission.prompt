@@ -10,7 +10,9 @@ another repo. Report what failed to resolve and adapt before phase 1. If the mis
 corpus (client docs, CSVs, specs), the /start depth rule applies: "read N of N files" before the
 phase plan is written. If the mission touches a CLAUDE.md state trigger (status, flags, wizard,
 async view state, retry/webhook/queue, roles, money), phase 1 is `/structure` scoped to the touched
-modules: the inventory and its high-impact rows shape the phase plan.
+modules: the inventory and its high-impact rows shape the phase plan. If it touches the Formal
+method trigger (algorithms, protocols, concurrency, caches, parsers, performance claims), every
+phase changing that code starts with `/derive` on it, and its `Contract:` block goes in each commit.
 
 ## Autonomy rules — these are what make hours-long unattended work safe
 
@@ -36,7 +38,7 @@ modules: the inventory and its high-impact rows shape the phase plan.
    the human approves it.
 7. **Adversarial pass before the final wrap.** Run a cold adversarial reviewer (opus, never shown the
    author's reasoning, prompted to refute) over the run's output, `/refute-pr`'s reachable-invalid-state
-   lens included. Fix what it finds, then do the
+   and contract-and-laws lenses included. Fix what it finds, then do the
    final wrap.
 
 ## Wrap — a short one every phase, the full /wrap at the end

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Mirror the Claude-local commands (start, wrap, mission, refute-pr) to BOTH Codex surfaces:
+# Mirror the Claude-local commands (start, wrap, mission, refute-pr, derive) to BOTH Codex surfaces:
 #  1. ~/.codex/prompts/<name>.md      — custom prompts (/name)
 #  2. ~/.agents/skills/<name>/SKILL.md — agent skills ($name), ~/.codex/skills is a symlink to ~/.agents/skills
 # Each <name>.prompt is GENERATED from ../<name>.md (frontmatter stripped) plus an optional
@@ -7,7 +7,7 @@
 # *.prompt names as the codex-only list. POSIX sh only: claude-sync runs this with `sh`.
 set -eu
 cd "$(dirname "$0")"
-NAMES="start wrap mission refute-pr"
+NAMES="start wrap mission refute-pr derive"
 for n in $NAMES; do
   [ -f "../$n.md" ] || { echo "sync: missing ../$n.md" >&2; exit 1; }
   { awk 'NR==1&&/^---$/{f=1;next} f&&/^---$/{f=0;next} !f' "../$n.md"
