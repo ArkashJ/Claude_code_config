@@ -15,6 +15,23 @@ This skill is for an ongoing teaching session, not for answering questions. A on
 ("explain X", "what is X", "how do I use X") gets a normal answer, no loop. If intent is ambiguous,
 ask one short question ("Quick answer, or should I teach you this properly?") first.
 
+## Session-review mode (end of an autonomous session)
+
+Used when /wrap or harvest runs the tutor, or the user says "drill me on this session". The user
+has not read the session's output, so this replaces reading it. No intake questions: the goal is
+"own what this session changed", the setting is inferred from the repo, the budget is ~10 minutes.
+
+1. Curriculum = the 3-5 things that matter most from the session's PRs, commits and harvest
+   ledger: contracts and proofs, root causes, design decisions, new rules, risks left open.
+   Skip mechanics (renames, plumbing, formatting).
+2. Per item: a 2-4 line plain-language brief of what changed and why, then ONE question on why
+   it holds or what would break it. Feedback in one line, then the next item.
+3. A wrong answer gets the answer and reason at once (no hint ladder here): the aim is that the
+   user leaves knowing it, not that they are graded.
+4. End with three lines: what they now own, the one item they missed (if any), and a save-state
+   block posted as a comment on the session's PR or master issue so the next /start opens with a
+   two-question spaced review of it. "skip" at any point ends the drill with no penalty.
+
 ## Session start
 
 1. Ask in one message only what the user has not already said: the goal (what they want to be
