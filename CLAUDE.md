@@ -53,6 +53,14 @@ Remove a lane's worktree the moment its PR merges: a leftover checkout locks the
 next lane. Prod reads a subagent needs go through the integrator, whose grant covers them.
 
 <!-- claude-only:begin (stripped from the generated ~/.codex/AGENTS.md) -->
+## Speed — every session finds the next optimization
+
+- **Never pay twice for the same answer.** A check whose inputs did not change is not re-run. Cache passes by the git tree hash of the check's inputs, never cache failures, and bypass the cache with `FORCE=1`.
+- **Two identical failures change the instrument, not the fix.** Log what actually moved (the real scroller, the owner of the state, the zoom, the active element) before attempting another fix.
+- **Prod hosts serve; they don't build.** Build and cross-compile artifacts on the builder (`--platform=$BUILDPLATFORM`), ship them, and keep a rebuild-on-host fallback behind the same health gate.
+- **Infra follows measurement.** Read 14-day utilisation before any sizing claim. Free observability (for example the RDS Performance Insights free tier) is on by default.
+- **Owner decisions replace re-asking the client.** When the owner decides for a stakeholder, record the decision once (issue and memory), implement it, and never put the question back to that stakeholder.
+
 ## Never `sleep` to wait
 
 `sleep N`, sleep-then-poll and `sleep` inside compound commands are blocked by

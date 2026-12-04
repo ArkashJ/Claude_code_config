@@ -11,8 +11,9 @@ For every substantive session, run the adaptive opportunity pass in harvest afte
 requested work. Investigate evidence and worthwhile bounded experiments, then disposition every
 suggestion and signal. Trivial exchanges need no pass. Preserve authorization boundaries: a wrap or
 harvest does not itself authorize production changes, spend, external messages, or data uploads.
-Harvest guards only when justified; wrap handles the handoff. Carry unresolved suggestions, signals,
-and unmeasured evidence into step 9's "Not done".
+Harvest fixes every worthwhile finding now (no deferral; see harvest "Act, don't defer"); wrap handles
+the handoff. Only grant-needing actions (staged `!` commands), three-round blocks and unmeasured
+evidence reach step 9's "Not done".
 
 ## 1. Land
 
@@ -97,6 +98,15 @@ wt-clean                                           # removes clean, idle, landed
 Merge state comes from `gh pr list --state merged`; `git branch --merged` lies after a squash.
 Never report cleanup done while an open PR owns a surviving branch. Deleting a remote branch or a
 worktree wt-clean kept needs confirmation; fold it into step 4's question.
+
+## 6b. Optimize: every wrap finds the next speed-up
+
+Mandatory. "Nothing to optimize" needs measured evidence.
+- **Find:** from this session's own timings, list the top 3 time sinks with seconds per run and run count. Sources: integrate and gate logs, the journey reach log, deploy logs, CI durations, agent round-trips, repeated commands in atuin.
+- **Fix:** the cheapest fix that removes each one. For example: a cache keyed by the git tree hash of its inputs, skipping a re-run whose inputs did not change, running in parallel, moving work off the prod host, or pinning a toolchain.
+- **Apply or stage:** apply every fix that is local, reversible and measurable this turn, and measure before and after with `hyperfine` or `time`. Stage the rest, numbered, in step 9's "Decisions waiting".
+- **Infra:** once per release, read 14-day utilisation of the deployed stack (CPU, memory, storage, IOPS, connections, credits). Say, with numbers, whether anything is over- or under-provisioned. Apply free wins under the grant and stage cost changes.
+- **Repeated failures:** a failure that repeats with identical evidence means the instrument measures the wrong thing. Fix the diagnostics before the next attempt.
 
 ## 7. Prove every ask
 
