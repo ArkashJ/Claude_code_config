@@ -47,6 +47,14 @@
     "defaultMode": "auto"
   },
   "model": "opus",
+  "skillOverrides": {
+    "connect-recommend": "off",
+    "stripe-best-practices": "off",
+    "stripe-docs": "off",
+    "find-skills": "off",
+    "playwright-best-practices": "off",
+    "frontend-verify": "off"
+  },
   "hooks": {
     "SessionStart": [
       {
@@ -94,6 +102,15 @@
             "command": "~/.claude/hooks/guard-bash.sh"
           }
         ]
+      },
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.atuin/bin/atuin hook claude-code"
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -107,6 +124,15 @@
             "statusMessage": "Checking UI changes"
           }
         ]
+      },
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.atuin/bin/atuin hook claude-code"
+          }
+        ]
       }
     ],
     "Stop": [
@@ -117,6 +143,17 @@
             "command": "[ ! -f '~/.claude/skills/impeccable/scripts/impeccable' ] || ! git -C \"${CLAUDE_PROJECT_DIR:-.}\" status --porcelain 2>/dev/null | grep -qE '\\.(tsx|jsx|vue|svelte|astro|css|scss|less|html)$' || '~/.claude/skills/impeccable/scripts/impeccable' hook",
             "timeout": 30,
             "statusMessage": "Design deep pass"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.atuin/bin/atuin hook claude-code"
           }
         ]
       }
@@ -172,20 +209,39 @@
   "outputStyle": "Proactive",
   "modelSettings": {
     "claude-fable-5-1": {
-      "effortLevel": "medium"
+      "effortLevel": "medium",
+      "autoCompactWindow": 1000000
     },
     "claude-opus-5": {
-      "effortLevel": "high"
+      "effortLevel": "high",
+      "autoCompactWindow": 1000000
     },
     "claude-opus-5-5": {
       "effortLevel": "medium",
       "autoCompactWindow": 600000
     },
     "claude-sonnet-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "high",
+      "autoCompactWindow": 1000000
     },
     "claude-fable-5-2": {
-      "effortLevel": "medium"
+      "effortLevel": "medium",
+      "autoCompactWindow": 1000000
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": 1000000
     }
   },
   "advisorModel": "fable",
@@ -202,13 +258,5 @@
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
   "voiceEnabled": true,
-  "description": "Impeccable design detector: immediate-tier checks after Edit/Write on UI files, full-rule deep pass on Stop.",
-  "skillOverrides": {
-    "connect-recommend": "off",
-    "stripe-best-practices": "off",
-    "stripe-docs": "off",
-    "find-skills": "off",
-    "playwright-best-practices": "off",
-    "frontend-verify": "off"
-  }
+  "description": "Impeccable design detector: immediate-tier checks after Edit/Write on UI files, full-rule deep pass on Stop."
 }
