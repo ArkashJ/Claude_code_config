@@ -223,8 +223,14 @@ strategy, and the derived implementation.
 - **Worktrees are disposable.** Remove yours as soon as its work is merged or abandoned
   (`git worktree remove`, then delete the branch). `wt-clean` runs at session start.
 - **Machine scratch is disposable too.** Scratch goes in `$TMPDIR` or `/tmp/<session-tag>-*` and is
-  deleted at wrap. A cleanup sweep (at `/wrap`, or when asked) covers /tmp, `$TMPDIR`, tool caches
-  (Go, uv, pip, npm, brew), Docker volumes, the Colima disk, stale clones and unused runtimes or apps.
+  deleted before the session ends. **Every session ends with a cleanup sweep** (at `/wrap`, when asked,
+  or as the last step of any session that built images, ran stacks or made worktrees; not only on
+  request): /tmp, `$TMPDIR`, tool caches (Go, uv, pip, npm, brew), Docker images, build cache and
+  volumes, the Colima disk, release/lane worktrees, merged local branches, secret files fetched for
+  the session, stale clones and unused runtimes or apps. Report space freed (`df` before and after).
+  Remote cleanups (merged remote branches, cloud backups past their retention) are listed with sizes
+  and offered as one confirmable action; a squash-merged branch is stale only when every commit's
+  subject is already on main.
   Survey first (`du` plus counts per class), then delete in this order of safety:
   regenerable caches by file age (`find <dir> -type f -mmin +360 -delete`), never the live root;
   skip anything touched under 6h, holding an open file (`lsof`) or backing a running container, since
