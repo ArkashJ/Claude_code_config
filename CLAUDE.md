@@ -45,7 +45,8 @@ A `WHERE outcome = X` drops the complement as silently as `| head`: count both s
   a well-specified implementation from it goes to sonnet.
 <!-- claude-only:end -->
 
-Subagents run in the foreground. Each brief carries the shell rules below, ONE output path, and the
+**At most 6 subagents running at once** (agents, forks and workflow agents combined); queue
+or batch extra lanes, never exceed. Subagents run in the foreground. Each brief carries the shell rules below, ONE output path, and the
 exact proof command. One worktree per writing agent; no file-set overlap between lanes.
 Briefs say: "never end your turn while your own background job runs; write your output doc as you
 go".
@@ -205,7 +206,10 @@ request, or when an error would lose data, money or access.
    Between competing models run the smallest experiment that eliminates a whole family: an
    assertion in an existing end-to-end journey, a type-level rejection, or a throwaway script in
    `$TMPDIR` whose script, command, seed and output go in the PR or commit body; never a new test
-   file. Produces: the enforcement map.
+   file. A model of existing code takes its guards from the code (every permission, scope,
+   version and state check on the path), never from intent: a model from intent passes on broken
+   code. The code's single transition function logs refusals too, so runs can be checked against
+   the model. Produces: the enforcement map.
 9. **Label.** Every claim is proved-mechanized (tool + command: type checker, TLA+, Alloy, Dafny,
    Lean, z3), proved-paper (argument written out, survived refutation), tested (command + seed)
    or conjectured; counterexamples are minimized; gaps are stated precisely.

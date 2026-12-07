@@ -4,11 +4,11 @@
     "ponytail@ponytail": [
       {
         "scope": "user",
-        "installPath": "/Users/arkashjain/.claude/plugins/cache/ponytail/ponytail/5.3.2",
-        "version": "5.3.2",
+        "installPath": "/Users/arkashjain/.claude/plugins/cache/ponytail/ponytail/5.3.3",
+        "version": "5.3.3",
         "installedAt": "2026-09-16T15:07:31.232Z",
-        "lastUpdated": "2026-10-23T16:48:19.459Z",
-        "gitCommitSha": "09c434ab73ca43761c5d8b0c5d341926c2fba710"
+        "lastUpdated": "2026-11-17T17:42:51.519Z",
+        "gitCommitSha": "96608e078b2d5ea607c5c3b8b5a54d1c1fba6846"
       }
     ],
     "pr-review-toolkit@claude-plugins-official": [
@@ -90,15 +90,23 @@
         "gitCommitSha": "f3cf47774975a7d9fca45730babf4ff7ad765ada"
       }
     ],
-    "stripe@anthropic-plugin-directory": [
+    "aws-core@claude-plugins-official": [
       {
         "scope": "user",
-        "installPath": "/Users/arkashjain/.claude/plugins/cache/anthropic-plugin-directory/stripe/0.15.3-b5f75dec8e14",
-        "version": "0.15.3-b5f75dec8e14",
-        "installedAt": "2026-11-20T15:13:46.791Z",
-        "lastUpdated": "2026-11-24T04:34:12.314Z",
-        "gitCommitSha": "b5f75dec8e1400fa0cc935d61250c2073e38ebc7",
-        "directoryRepositoryKey": "github.com/stripe/ai#providers/claude/plugin"
+        "installPath": "/Users/arkashjain/.claude/plugins/cache/claude-plugins-official/aws-core/1.1.0",
+        "version": "1.1.0",
+        "installedAt": "2026-11-17T17:34:44.426Z",
+        "lastUpdated": "2026-11-17T17:34:44.426Z"
+      }
+    ],
+    "pyright-lsp@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/arkashjain/.claude/plugins/cache/claude-plugins-official/pyright-lsp/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-11-17T17:34:44.426Z",
+        "lastUpdated": "2026-11-17T17:34:44.426Z",
+        "gitCommitSha": "fd30cee3ecd5a8ee772733c5d20c0f2bae2da2f0"
       }
     ]
   }

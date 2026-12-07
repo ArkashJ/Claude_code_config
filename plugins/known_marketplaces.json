@@ -5,7 +5,7 @@
       "repo": "anthropics/claude-plugins-official"
     },
     "installLocation": "/Users/arkashjain/.claude/plugins/marketplaces/claude-plugins-official",
-    "lastUpdated": "2026-11-29T03:07:39.834Z"
+    "lastUpdated": "2026-12-07T18:50:13.426Z"
   },
   "ponytail": {
     "source": {
@@ -13,7 +13,7 @@
       "repo": "DietrichGebert/ponytail"
     },
     "installLocation": "/Users/arkashjain/.claude/plugins/marketplaces/ponytail",
-    "lastUpdated": "2026-10-23T16:48:05.924Z"
+    "lastUpdated": "2026-11-17T17:42:47.209Z"
   },
   "typesafe-ai": {
     "source": {
@@ -29,7 +29,7 @@
       "repo": "anthropics/claude-plugins-community"
     },
     "installLocation": "/Users/arkashjain/.claude/plugins/marketplaces/claude-community",
-    "lastUpdated": "2026-10-23T16:48:59.383Z"
+    "lastUpdated": "2026-11-17T17:34:46.275Z"
   },
   "caldo-skills": {
     "source": {
@@ -37,6 +37,6 @@
       "repo": "caldoai/skills"
     },
     "installLocation": "/Users/arkashjain/.claude/plugins/marketplaces/caldo-skills",
-    "lastUpdated": "2026-11-08T22:46:29.940Z"
+    "lastUpdated": "2026-11-17T17:34:47.600Z"
   }
 }
