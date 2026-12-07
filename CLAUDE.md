@@ -241,19 +241,30 @@ strategy, and the derived implementation.
 - **Few markdown files.** No new plans, handoffs, reports or summaries in repos: use the PR, the
   commit, the master issue or an existing doc. One owner doc per domain; README + a handful of
   owner docs is the target. Delete or merge stale, duplicated or dated docs.
+- **No stale docs, ever** (owner, 2026-12-07). A change that alters behaviour, copy, a route, a
+  flag or a rule updates its owning doc in the same commit; a doc line the code contradicts is a
+  defect, fixed the moment it is seen. Before a PR is opened, grep the docs for every changed name
+  and string; a reviewer treats a stale doc line as Important.
+- **Check, check, check; production and maximum value first** (owner, 2026-12-07). Nothing is
+  "done", "merged" or "verified" without proving output from the authoritative source (gh, the
+  hosted app, the DB, LSP diagnostics) in the same turn. Use fable for any derivation or plan the
+  outcome depends on and LSP for every symbol change. Choose the work that gets the most value to
+  production soonest; say plainly what is not merged or not deployed.
 - **Consolidating docs** needs a preservation ledger (every doc read and dispositioned) and an
   adversarial review (`document-consolidation`, `qa DOCS`).
 - **Agent manuals (CLAUDE.md, AGENTS.md) hold rules only:** no dated narrative, no file:line cites,
   no counts a test already pins, no links to deleted docs, no mutable state.
 - **Enforce hygiene mechanically:** a make target that fails on forbidden tracked files (`*.jsonl`,
   client exports, scratch HANDOFF/SESSION/PLAN md, tool caches), run as a step of the existing pipeline (not a new job), plus a pre-commit hook.
-- **Tests: big end-to-end journeys and smoke only.** No new unit or integration tests, and no
-  small one-feature test files. Prove behavior with a few LARGE journeys that drive the real app
-  as each role from start to finish (create company → users → request → price → offer → accept →
-  pickup → receive → bill → paid), asserting UI and DB/API state at each step, plus smoke checks
-  (it boots, the key route answers, the CLI runs). A standalone script's smoke test is its E2E.
-  Invariants (balance never negative, idempotent retry, round-trip) are asserted inside journeys,
-  not in property or unit files. A failure must name the step and carry a screenshot or trace.
+- **Tests: end-to-end journeys and property-based tests only** (owner, 2026-12-07). No unit,
+  integration, component or snapshot tests, and no small one-feature test files. Prove behavior with a
+  few LARGE journeys that drive the real app as each role from start to finish (create company → users
+  → request → price → offer → accept → pickup → receive → bill → paid), asserting UI and DB/API state
+  at each step, plus smoke checks (it boots, the key route answers, the CLI runs). Pure logic with a
+  law (parsers, state-transition tables, money arithmetic, merges, permission lattices, round-trips,
+  idempotent retry) gets a property-based test over generated inputs (fast-check, Hypothesis,
+  rapid/gopter), seed printed on failure, in the repo's existing check pipeline. A standalone
+  script's smoke test is its E2E. A failure must name the step or the shrunk counterexample.
 - **Journeys are reusable YAML.** Write journeys as YAML files run by one shared Playwright runner
   (steps: login-as role, goto, click, fill, expect text/hidden, api/db assert, save var), not as a
   new Python/TS file per feature. Extend an existing journey with steps before adding a file. Reuse
