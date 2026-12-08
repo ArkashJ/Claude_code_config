@@ -7,3 +7,5 @@
 --glob=!go.sum
 --max-columns=2000
 --max-columns-preview
+--glob=!*.min.js
+--glob=!*.map
