@@ -3,6 +3,7 @@
 <plist version="1.0"><dict>
   <key>Label</key><string>com.arkash.mac-sweep-idle</string>
   <key>ProgramArguments</key><array><string>/Users/arkashjain/.local/bin/mac-sweep</string><string>--idle</string></array>
+  <key>RunAtLoad</key><true/>
   <key>StartInterval</key><integer>1800</integer>
   <key>StandardOutPath</key><string>/Users/arkashjain/Library/Logs/mac-sweep.log</string>
   <key>StandardErrorPath</key><string>/Users/arkashjain/Library/Logs/mac-sweep.log</string>

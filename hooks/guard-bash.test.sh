@@ -4,7 +4,7 @@
 set -u
 G="$(dirname "$0")/guard-bash.sh"; fail=0
 check() {  # expected_exit  expected_msg_substring  command
-    out=$(printf '%s' "$3" | python3 -c 'import json,sys; print(json.dumps({"tool_input":{"command":sys.stdin.read()}}))' | bash "$G" 2>&1 >/dev/null); rc=$?
+    out=$(printf '%s' "$3" | python3 -c 'import json,sys; print(json.dumps({"tool_input":{"command":sys.stdin.read()}}))' | GUARD_LOG=/dev/null bash "$G" 2>&1 >/dev/null); rc=$?
     if [ "$rc" != "$1" ] || { [ -n "$2" ] && [[ "$out" != *"$2"* ]]; }; then
         echo "FAIL exit=$rc want=$1 msg='$out' cmd: $3"; fail=1
     else

@@ -37,7 +37,12 @@ matches() {
     done <<<"$cmd"
     return 1
 }
-block() { echo "BLOCKED by ~/.claude/hooks/guard-bash.sh: $1" >&2; exit 2; }
+# Every refusal is also appended to ~/.claude/logs/guard-bash.tsv (epoch, cwd, first 60 chars of the
+# reason) so rules that never fire can be pruned and dodged rules show up; mac-sweep --weekly counts them.
+block() {
+    printf '%s\t%s\t%.60s\n' "$(date +%s)" "$PWD" "$1" >> "${GUARD_LOG:-$HOME/.claude/logs/guard-bash.tsv}" 2>/dev/null
+    echo "BLOCKED by ~/.claude/hooks/guard-bash.sh: $1" >&2; exit 2
+}
 
 re_sleep='(^|[^[:alnum:]_./-])sleep[[:space:]]+[0-9]'
 matches "$re_sleep" && block "'sleep N' found. Do not sleep-then-poll; use the Monitor tool with an until-loop, or run_in_background and wait for the notification."
