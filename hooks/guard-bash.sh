@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# PreToolUse guard for the Bash tool (global). Exit 2 blocks the call and the
+# PreToolUse guard for the Bash tool (global). Runs on every Bash call, so it
+# forks nothing on the common path: one jq to read the input, then bash [[ =~ ]]. Exit 2 blocks the call and the
 # stderr text is shown to the model. Documented in ~/.claude/CLAUDE.md; the
 # self-test is guard-bash.test.sh — this guard is only trusted while it passes.
 #
@@ -18,61 +19,68 @@
 #      next. REBASE_HEAD is deliberately not checked: git leaves it behind after
 #      a finished rebase (the main worktree had one with no rebase in progress).
 set -u
-cmd=$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("tool_input",{}).get("command",""))' 2>/dev/null || true)
+input=$(cat)
+if command -v jq >/dev/null 2>&1; then
+    cmd=$(jq -r '.tool_input.command // ""' <<<"$input" 2>/dev/null || true)
+else
+    cmd=$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("tool_input",{}).get("command",""))' <<<"$input" 2>/dev/null || true)
+fi
 [ -n "$cmd" ] || exit 0
 
-if printf '%s' "$cmd" | grep -Eq '(^|[^[:alnum:]_./-])sleep[[:space:]]+[0-9]'; then
-    echo "BLOCKED by ~/.claude/hooks/guard-bash.sh: 'sleep N' found. Do not sleep-then-poll; use the Monitor tool with an until-loop, or run_in_background and wait for the notification." >&2
-    exit 2
-fi
+# Line-wise like grep -E: ^ anchors at each line start. No subprocess.
+matches() {
+    local re=$1 line
+    while IFS= read -r line || [ -n "$line" ]; do
+        [[ $line =~ $re ]] && return 0
+    done <<<"$cmd"
+    return 1
+}
+block() { echo "BLOCKED by ~/.claude/hooks/guard-bash.sh: $1" >&2; exit 2; }
+
+re_sleep='(^|[^[:alnum:]_./-])sleep[[:space:]]+[0-9]'
+matches "$re_sleep" && block "'sleep N' found. Do not sleep-then-poll; use the Monitor tool with an until-loop, or run_in_background and wait for the notification."
+
 # Same wait, renamed to dodge the rule above. 2026-10-23 harvest of 14 days of Claude transcripts:
 # `perl -e 'select(undef,undef,undef,N)'` 540x and `read -t N` 145x, versus 111 blocked `sleep N`.
-if printf '%s' "$cmd" | grep -Eq 'select\(undef|(^|[;&|[:space:]])read[[:space:]]+(-[a-zA-Z]+[[:space:]]+)*-t[[:space:]]*[0-9]'; then
-    echo "BLOCKED by ~/.claude/hooks/guard-bash.sh: a disguised sleep (perl select / read -t). Same rule as 'sleep N': use the Monitor tool with an until-loop, or run_in_background." >&2
-    exit 2
-fi
+re_dsleep='select\(undef|(^|[;&|[:space:]])read[[:space:]]+(-[a-zA-Z]+[[:space:]]+)*-t[[:space:]]*[0-9]'
+matches "$re_dsleep" && block "a disguised sleep (perl select / read -t). Same rule as 'sleep N': use the Monitor tool with an until-loop, or run_in_background."
+
 # Empty-body wait loop, the inverse dodge: `until grep -q X log; do :; done` spins a CPU and forks grep
 # thousands of times a second. 2026-10-24: 11 of them in one session plus a helper's took load to 105 on 8 CPUs.
-if printf '%s' "$cmd" | grep -Eq '(^|[;&|[:space:]])do[[:space:]]+(:|true)?[[:space:]]*;?[[:space:]]*done([;&|[:space:]]|$)'; then
-    echo "BLOCKED by ~/.claude/hooks/guard-bash.sh: empty-body busy-wait loop ('do :; done'). It spins a CPU forever; use run_in_background and wait for its notification, or a Monitor until-loop with 'timeout 15 tail -f /dev/null' as the pause." >&2
-    exit 2
-fi
-if printf '%s' "$cmd" | grep -Eq '(^[[:space:]]*cd[[:space:]]+[^;&|]+&&)|((;|&&)[[:space:]]*cd[[:space:]]+[^;&|]+(;|&&|$))'; then
-    echo "BLOCKED by ~/.claude/hooks/guard-bash.sh: 'cd X &&' / '; cd X' chain found. The harness resets cwd between calls and the chain leaks it into the next command; use an absolute path, 'git -C <path>', or 'uv --directory <path>'." >&2
-    exit 2
-fi
+re_spin='(^|[;&|[:space:]])do[[:space:]]+(:|true)?[[:space:]]*;?[[:space:]]*done([;&|[:space:]]|$)'
+matches "$re_spin" && block "empty-body busy-wait loop ('do :; done'). It spins a CPU forever; use run_in_background and wait for its notification, or a Monitor until-loop with 'timeout 15 tail -f /dev/null' as the pause."
+
+re_cd='(^[[:space:]]*cd[[:space:]]+[^;&|]+&&)|((;|&&)[[:space:]]*cd[[:space:]]+[^;&|]+(;|&&|$))'
+matches "$re_cd" && block "'cd X &&' / '; cd X' chain found. The harness resets cwd between calls and the chain leaks it into the next command; use an absolute path, 'git -C <path>', or 'uv --directory <path>'."
+
 # 2026-10-17 (Spot missions #821/#823 running side by side): two lanes ran
 # `pkill -f "bun test --isolate"` and `pkill -f next-server`, which can kill the OTHER
 # session's web gate and dev server and make its run report a false red. Kill only a PID
 # you recorded at launch (`echo $! > /tmp/<lane>.pid`; `kill "$(cat /tmp/<lane>.pid)"`).
-if printf '%s' "$cmd" | grep -Eq '(^|[;&|(`][[:space:]]*|sudo[[:space:]]+)(pkill|killall)([[:space:]]|$)' \
-   || printf '%s' "$cmd" | grep -Eq 'kill[^;&|]*(\$\(|`)[[:space:]]*(pgrep|pidof)' \
-   || printf '%s' "$cmd" | grep -Eq '(pgrep|pidof)[^;&]*\|[[:space:]]*xargs([[:space:]]+-[^[:space:]]+)*[[:space:]]+kill'; then
-    echo "BLOCKED by ~/.claude/hooks/guard-bash.sh: pkill/killall (or kill via pgrep/pidof) matches processes by name and can kill OTHER sessions' dev servers and test runs (2026-10-17). Record your own PID at launch and use 'kill <pid>'." >&2
-    exit 2
+re_pkill='(^|[;&|(`][[:space:]]*|sudo[[:space:]]+)(pkill|killall)([[:space:]]|$)'
+re_killsub='kill[^;&|]*(\$\(|`)[[:space:]]*(pgrep|pidof)'
+re_killx='(pgrep|pidof)[^;&]*\|[[:space:]]*xargs([[:space:]]+-[^[:space:]]+)*[[:space:]]+kill'
+if matches "$re_pkill" || matches "$re_killsub" || matches "$re_killx"; then
+    block "pkill/killall (or kill via pgrep/pidof) matches processes by name and can kill OTHER sessions' dev servers and test runs (2026-10-17). Record your own PID at launch and use 'kill <pid>'."
 fi
-# Session afac82d1 (2026-09-27): a sub-agent meant to close its own sessions ran
-# `playwright-cli close-all`, which closes EVERY playwright-cli session on the machine,
-# including other lanes' logged-in browsers. Name the session instead.
-# Incident: a backgrounded compound command ran
-# `make -C $I verify.sg; ...; ./scripts/check-tracked-artifacts.sh; ./scripts/check-evidence-policy.sh`
-# — every other step named the worktree, the two relative ones ran from the
-# harness cwd (apps/api) and exited 127 "No such file", which the log then
-# carried as ART_EXIT=127 next to green steps. A relative ./scripts/ path in a
-# command that names a worktree is always the wrong tree: use `env -C <wt>
-# ./scripts/x.sh` or the absolute path.
-if printf '%s' "$cmd" | grep -q '/\.claude/worktrees/' && printf '%s' "$cmd" | grep -Eq '(^|[;&|(][[:space:]]*)\./scripts/'; then
-    echo "BLOCKED by ~/.claude/hooks/guard-bash.sh: relative './scripts/...' in a command that names a .claude/worktrees/ path. The harness cwd is not that worktree (2026-10-02: exit 127 next to green steps). Use 'env -C <worktree> ./scripts/x.sh' or the absolute path." >&2
-    exit 2
+
+# Incident 2026-10-02: a backgrounded compound command named a worktree for every step but two
+# relative ./scripts/ steps, which ran from the harness cwd and exited 127 next to green steps.
+re_wt='/\.claude/worktrees/'
+re_rel='(^|[;&|(][[:space:]]*)\./scripts/'
+if matches "$re_wt" && matches "$re_rel"; then
+    block "relative './scripts/...' in a command that names a .claude/worktrees/ path. The harness cwd is not that worktree (2026-10-02: exit 127 next to green steps). Use 'env -C <worktree> ./scripts/x.sh' or the absolute path."
 fi
-if printf '%s' "$cmd" | grep -Eq 'playwright-cli[^;&|]*[[:space:]](close-all|kill-all)([[:space:]]|$)'; then
-    echo "BLOCKED by ~/.claude/hooks/guard-bash.sh: 'playwright-cli close-all/kill-all' closes every browser session on this machine, including other lanes'. Close only your own: 'playwright-cli -s=<name> close' (see 'playwright-cli list')." >&2
-    exit 2
-fi
+
+# Session afac82d1 (2026-09-27): a sub-agent ran `playwright-cli close-all`, which closes EVERY
+# playwright-cli session on the machine, including other lanes' logged-in browsers.
+re_pw='playwright-cli[^;&|]*[[:space:]](close-all|kill-all)([[:space:]]|$)'
+matches "$re_pw" && block "'playwright-cli close-all/kill-all' closes every browser session on this machine, including other lanes'. Close only your own: 'playwright-cli -s=<name> close' (see 'playwright-cli list')."
+
 # 2026-10-24 (lane-1 session c569eb61): `gh pr merge 1931 --squash --delete-branch` deleted the
-# branch another lane's open #1936 was stacked on; GitHub auto-CLOSED #1936 (not retargeted), and
-# it had to be restored by recreating the ref, reopening and retargeting. Retarget children first.
-if printf '%s' "$cmd" | grep -Eq 'gh[[:space:]]+pr[[:space:]]+merge[[:space:]]' && printf '%s' "$cmd" | grep -q -- '--delete-branch'; then
+# branch another lane's open #1936 was stacked on; GitHub auto-CLOSED #1936. Retarget children first.
+re_merge='gh[[:space:]]+pr[[:space:]]+merge[[:space:]]'
+if matches "$re_merge" && [[ $cmd == *--delete-branch* ]]; then
     gh_bin=${GUARD_GH:-gh}
     pr=$(printf '%s' "$cmd" | sed -nE 's/.*gh[[:space:]]+pr[[:space:]]+merge[[:space:]]+([0-9]+).*/\1/p' | head -1)
     repo=$(printf '%s' "$cmd" | sed -nE 's/.*gh[[:space:]]+pr[[:space:]]+merge[[:space:]].*(-R|--repo)[[:space:]]+([^[:space:]]+).*/\2/p' | head -1)
@@ -81,38 +89,36 @@ if printf '%s' "$cmd" | grep -Eq 'gh[[:space:]]+pr[[:space:]]+merge[[:space:]]' 
         head=$("$gh_bin" pr view "$pr" "${rflag[@]}" --json headRefName -q .headRefName 2>/dev/null || true)
         if [ -n "$head" ]; then
             kids=$("$gh_bin" pr list "${rflag[@]}" --base "$head" --state open --json number -q '[.[].number]|join(" ")' 2>/dev/null || true)
-            if [ -n "$kids" ]; then
-                echo "BLOCKED by ~/.claude/hooks/guard-bash.sh: open PR(s) $kids are based on '$head'; --delete-branch would make GitHub CLOSE them (2026-10-24: #1936 closed this way). Retarget first: 'gh pr edit <child> --base <new-base>', or merge without --delete-branch." >&2
-                exit 2
-            fi
+            [ -n "$kids" ] && block "open PR(s) $kids are based on '$head'; --delete-branch would make GitHub CLOSE them (2026-10-24: #1936 closed this way). Retarget first: 'gh pr edit <child> --base <new-base>', or merge without --delete-branch."
         fi
     fi
 fi
-if printf '%s' "$cmd" | grep -Eq '(^|[;&|][[:space:]]*)git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[:space:]]|$)'; then
+
+re_commit='(^|[;&|][[:space:]]*)git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[:space:]]|$)'
+if matches "$re_commit"; then
     dir=$(printf '%s' "$cmd" | sed -nE 's/.*git[[:space:]]+-C[[:space:]]+([^[:space:]]+)[[:space:]]+commit.*/\1/p' | head -1 | tr -d "\"'")
     dir=${dir:-$PWD}
     cp_head=$(git -C "$dir" rev-parse --git-path CHERRY_PICK_HEAD 2>/dev/null || true)
-    # --git-path answers relative to the worktree for the main checkout and
-    # absolute for linked worktrees; the first self-test run missed the file
-    # because it tested the relative path from the hook's own cwd.
+    # --git-path answers relative to the worktree for the main checkout and absolute for linked worktrees.
     case "$cp_head" in ""|/*) ;; *) cp_head="$dir/$cp_head" ;; esac
     if [ -n "$cp_head" ] && [ -f "$cp_head" ]; then
         what=$(git -C "$dir" log -1 --format='%h %s' CHERRY_PICK_HEAD 2>/dev/null || echo "unknown commit")
-        echo "BLOCKED by ~/.claude/hooks/guard-bash.sh: a cherry-pick is in progress in $dir ($what). A plain 'git commit' would fold that foreign diff and its message into your commit. Run 'git cherry-pick --continue' if it is yours, or 'git cherry-pick --abort' if it is not, then commit." >&2
-        exit 2
+        block "a cherry-pick is in progress in $dir ($what). A plain 'git commit' would fold that foreign diff and its message into your commit. Run 'git cherry-pick --continue' if it is yours, or 'git cherry-pick --abort' if it is not, then commit."
     fi
 fi
-# 2026-11-02 (S1 war room): an unquoted `<<EOF` heredoc carrying markdown ran its `backticks` as
-# commands and posted mangled text. Inside an unquoted heredoc, `x` is command substitution.
-if printf '%s' "$cmd" | python3 -c '
+
+# 2026-11-02 (S1 war room): an unquoted `<<EOF` heredoc carrying markdown ran its backticks as
+# commands and posted mangled text. Python only runs when the command has both << and a backtick.
+if [[ $cmd == *'<<'* && $cmd == *'`'* ]]; then
+    if ! printf '%s' "$cmd" | python3 -c '
 import re, sys
 s = sys.stdin.read()
 for m in re.finditer(r"<<-?[ \t]*([A-Za-z_][A-Za-z0-9_]*)[^\n]*\n", s):
     end = re.search(r"(?m)^[ \t]*" + m.group(1) + r"[ \t]*$", s[m.end():])
     if "`" in s[m.end(): m.end() + end.start() if end else len(s)]:
         sys.exit(1)
-'; then :; else
-    echo "BLOCKED by ~/.claude/hooks/guard-bash.sh: an unquoted heredoc (<<EOF) whose body contains a backtick; the shell runs it as a command. Quote the delimiter (<<'EOF') and pass variables another way (argv, env, --body-file)." >&2
-    exit 2
+'; then
+        block "an unquoted heredoc (<<EOF) whose body contains a backtick; the shell runs it as a command. Quote the delimiter (<<'EOF') and pass variables another way (argv, env, --body-file)."
+    fi
 fi
 exit 0

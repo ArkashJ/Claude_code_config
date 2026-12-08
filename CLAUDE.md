@@ -49,7 +49,8 @@ A `WHERE outcome = X` drops the complement as silently as `| head`: count both s
 or batch extra lanes, never exceed. Subagents run in the foreground. Each brief carries the shell rules below, ONE output path, and the
 exact proof command. One worktree per writing agent; no file-set overlap between lanes.
 Briefs say: "never end your turn while your own background job runs; write your output doc as you
-go".
+go" and carry a time box (default 30 minutes, one deliverable); split bigger work into sequential
+lanes (a 2.6 h integration lane on 2026-12-07 held the merge train).
 Remove a lane's worktree the moment its PR merges: a leftover checkout locks the branch for the
 next lane. Prod reads a subagent needs go through the integrator, whose grant covers them.
 
@@ -86,6 +87,15 @@ delimiters (`<<'EOF'`; guard-bash blocks an unquoted one whose body holds a back
 diffs, `ruff` (Python) and `oxlint`/`biome` (JS/TS) as the cheap lint before any E2E, `typos` on changed
 files, `tokei` to size a repo, `dust` for disk, `hyperfine` to back a speed claim, `watchexec` instead
 of a polling loop, `git absorb` to fold fixups. A repo's own configured linter wins over these.
+
+- **`rg`, never `grep`**, including in pipes (`| rg -v test`, `rg -c`); `git grep` only for a rev.
+  `rg` exits 2 when a path is missing (881 such failures in 14 days of history, 2026-12-08):
+  pass only paths you know exist, and read exit 1 as "no match", 2 as a broken command.
+- **Atuin before re-running.** It records every command with cwd, exit code, duration and output.
+  Before re-running a slow or side-effecting command, or asking how something was invoked, query
+  it: MCP `atuin_history` / `atuin_output`, or `atuin search --after "1 day ago" -e 1 --format
+  '{exit} {duration} {command}'`. Use it to measure friction (failing and slow commands per day)
+  instead of guessing.
 
 ## Session and delivery
 

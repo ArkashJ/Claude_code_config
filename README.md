@@ -1,5 +1,16 @@
 # Claude Code config
 
+## Quick start
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/commands/bin/claude-sync | sh -s adopt
+brew install ripgrep fd ast-grep sd difftastic jq atuin hyperfine   # tools CLAUDE.md expects
+```
+
+Then start `claude` in any repo. `CLAUDE.md` is the rulebook, `hooks/guard-bash.sh` blocks
+known-bad shell patterns (sleep-polling, `cd &&` chains, pkill, unquoted heredocs), and
+`/start` · `/wrap` · `/refute-pr` · `/derive` are the main commands. Everything below is detail.
+
 Portable half of `~/.claude`. Runtime state (transcripts, caches, session locks, plugin
 install trees) is ignored — see `.gitignore`. This repo is the whole config surface.
 
