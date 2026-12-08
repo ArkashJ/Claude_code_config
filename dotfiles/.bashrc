@@ -294,9 +294,9 @@ export ANCHOR_AWS_PROFILE=spot-perm
 
 
 
-. "$HOME/.atuin/bin/env"
+[ -f "$HOME/.atuin/bin/env" ] && . "$HOME/.atuin/bin/env"
 
-eval "$(atuin init bash)"
+command -v atuin >/dev/null && eval "$(atuin init bash)"
 
 export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/rc"
 _prepend_path "$HOME/.elan/bin"   # lean / lake
@@ -304,5 +304,6 @@ _prepend_path "$HOME/.local/bin"  # keep user bins first after installers above
 export PATH
 
 # mise: per-repo tool versions (.nvmrc, .node-version, .tool-versions, mise.toml); brew node is the
+export MISE_TRUSTED_CONFIG_PATHS="$HOME/.claude/dotfiles"  # its config is a symlink into this repo
 # global fallback. Real terminals get the prompt hook, agent shells get shims (no hook cost).
-if [[ $- == *i* && -t 1 ]]; then eval "$(mise activate bash)"; else _prepend_path "$HOME/.local/share/mise/shims"; export PATH; fi
+if [[ $- == *i* && -t 1 ]] && command -v mise >/dev/null; then eval "$(mise activate bash)"; else _prepend_path "$HOME/.local/share/mise/shims"; export PATH; fi

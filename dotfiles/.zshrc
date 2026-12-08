@@ -31,12 +31,13 @@ alias cfmt='cargo fmt'
 export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
 
 # mise replaces nvm (2026-12-08): per-repo node from .nvmrc/.node-version/.tool-versions.
-eval "$(mise activate zsh)"
+export MISE_TRUSTED_CONFIG_PATHS="$HOME/.claude/dotfiles"  # its config is a symlink into this repo
+command -v mise >/dev/null && eval "$(mise activate zsh)"
 export PATH="/opt/homebrew/opt/postgresql@15/bin:$PATH"
 
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
 
-eval "$(starship init zsh)"
+command -v starship >/dev/null && eval "$(starship init zsh)"
 
 
 export PATH="$HOME/.local/bin:$PATH"
@@ -48,12 +49,12 @@ export ANCHOR_AWS_PROFILE=spot-perm
 
 
 
-. "$HOME/.atuin/bin/env"
+[ -f "$HOME/.atuin/bin/env" ] && . "$HOME/.atuin/bin/env"
 
-eval "$(atuin init zsh)"
+command -v atuin >/dev/null && eval "$(atuin init zsh)"
 
 # zoxide: 'cd proj' jumps to the most-used dir matching 'proj'; plain paths work as before.
-eval "$(zoxide init zsh --cmd cd)"
+command -v zoxide >/dev/null && eval "$(zoxide init zsh --cmd cd)"
 
 path=($HOME/.elan/bin $path)  # lean/lake via elan
 typeset -U path  # drop duplicate PATH entries

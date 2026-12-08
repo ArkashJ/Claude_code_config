@@ -66,6 +66,20 @@ claude-sync adopt  # one-time: point an existing ~/.claude at this remote
 
 ## New machine
 
+1. `curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/commands/bin/claude-sync | sh -s adopt`
+   (links CLAUDE.md, skills, hooks, and every dotfile; old files go to `~/dotfiles-backup-<ts>/`)
+2. `brew bundle --file ~/.claude/dotfiles/Brewfile` (every formula, cask, VS Code/Go/cargo tool)
+3. Tools installed outside Homebrew: `curl -sSfL https://setup.atuin.sh | sh` then `atuin login`;
+   `curl -LsSf https://astral.sh/uv/install.sh | sh`; `curl -fsSL https://bun.sh/install | bash`;
+   Claude Code and Codex from their installers. The shells start cleanly before these exist.
+4. Secrets (never in this repo): `security add-generic-password -U -a "$USER" -s SHELL_SECRETS_ENV -w 'export K=v; ...'`,
+   same for `BM_API_KEY`, `SENTRY_CLI_TOKEN`, `FORM_CLI_TOKEN`, `ANTHROPIC_API_KEY`; Codex keys go in
+   `~/.codex/config.toml` (start from `dotfiles/.codex/config.example.toml`).
+5. Background jobs: `for p in ~/Library/LaunchAgents/com.arkash.*.plist; do launchctl bootstrap gui/$(id -u) "$p"; done`
+   (the plists name `/Users/arkashjain`; edit them if the username differs).
+
+Details:
+
 Empty `~/.claude`, or one already full of local config — same command either way:
 
 ```sh

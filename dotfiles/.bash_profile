@@ -6,4 +6,4 @@
 export PATH="/Users/arkashjain/.local/bin:$PATH"
 # <<< Codex installer <<<
 
-. "$HOME/.atuin/bin/env"
+[ -f "$HOME/.atuin/bin/env" ] && . "$HOME/.atuin/bin/env"
