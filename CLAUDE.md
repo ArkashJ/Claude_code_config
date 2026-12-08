@@ -99,6 +99,19 @@ delimiters (`<<'EOF'`; guard-bash blocks an unquoted one whose body holds a back
   PDF/docx/xlsx/zip → `rga`; CSV over a few MB → `qsv stats|frequency|search`; before any E2E → the
   repo's linter, else `ruff` / `oxlint` / `biome`, plus `typos` on changed files; speed claim →
   `hyperfine`; sizing claim → `tokei`.
+- **Three languages, one toolchain each.** Go (the largest codebases): the `go` toolchain, gopls,
+  `go vet`. TS: `bun` (`bun install|run|x`, `bun add -g`), never npm/npx/yarn/pnpm unless the repo's
+  lockfile pins one (node stays installed: Next.js, Playwright and the LSP plugins run on it). Python:
+  `uv` (`uv run|add|sync`, `uvx`), never pip, venv or poetry; `ty` only where the repo configures no
+  checker (it is young; an existing basedpyright/pyright config wins). No new language without a reason
+  in the PR.
+- **Formal tools, cheapest that settles the claim.** Property-based tests first (fast-check,
+  Hypothesis, rapid). Protocols, locks, retries, queues, concurrency in any language: TLA+ (`tlc`,
+  `sany`, `pcal`; a spec needs no port of the code). Pure functions with a proof obligation (money,
+  permissions): Dafny (`dafny verify`) with `z3` under it; for a TS domain core shared by client and
+  server, LemmaScript (`lsc gen|check --backend=dafny`, pinned: it is a tech preview). Lean 4
+  (`elan`/`lake`) only for mathematics no SMT solver closes. Go has no code-level verifier worth its
+  cost: TLA+ for the protocol plus `rapid` for the code.
 - Merge conflicts: git runs the `mergiraf` syntax-aware driver (it leaves markers where it cannot
   decide). `rerere` stays off: it replays one worktree's resolution into every lane with no markers.
 
