@@ -31,7 +31,7 @@ alias cfmt='cargo fmt'
 export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
 
 # mise replaces nvm (2026-12-08): per-repo node from .nvmrc/.node-version/.tool-versions.
-export MISE_TRUSTED_CONFIG_PATHS="$HOME/.claude/dotfiles"  # its config is a symlink into this repo
+export MISE_TRUSTED_CONFIG_PATHS="$HOME/.claude/dotfiles:$HOME/.config/mise"  # its config is a symlink into this repo
 command -v mise >/dev/null && eval "$(mise activate zsh)"
 export PATH="/opt/homebrew/opt/postgresql@15/bin:$PATH"
 
