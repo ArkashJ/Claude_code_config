@@ -90,10 +90,14 @@ delimiters (`<<'EOF'`; guard-bash blocks an unquoted one whose body holds a back
   `rg -o '.{0,80}PAT.{0,80}'` on long-line files. `rg` exits 2 when a path is missing (881 such
   failures in 14 days of history, 2026-12-08): pass only paths you know exist, and read exit 1 as
   "no match", 2 as a broken command.
-- **Read narrow, return small** (7 days of transcripts, 2026-12-08: 96% of 39.8k Reads took the
-  whole file; tool results that flooded context were Poll 393 MB, REPL 49 MB, Read 37 MB). Locate
-  with `rg -n` first, then Read with `offset`/`limit`. In REPL scripts keep big outputs in
-  variables and return `preview()` or counts; await inside the script instead of polling.
+- **Read narrow, return small** (7 days of transcripts, 2026-12-08: 179 Reads of files over 20 KB
+  carried all 37 MB of Read output; Poll results were 393 MB). Small files: read whole. Large files,
+  logs, generated code: `rg -n` first, then Read with `offset`/`limit`. In REPL scripts keep big
+  outputs in variables and return `preview()` or counts; await inside the script instead of polling.
+- **LSP before reading code** (0 LSP calls in those 7 days). In code mode it is `tools.LSP({operation,
+  filePath, line, character})`: `workspaceSymbol` / `goToDefinition` / `findReferences` /
+  `documentSymbol` answer "where is X and who calls it" without opening files. Servers: gopls, tsserver,
+  pyright, jdtls.
 - **Colima is on demand.** With no containers it still holds ~1 GB RSS of its 8 GB VM: `colima start` before
   docker work, `colima stop` when the stack is down. Clean up anonymous volumes and your worktrees
   when your work merges; named volumes hold dev databases and stay.

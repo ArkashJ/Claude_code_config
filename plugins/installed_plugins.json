@@ -105,9 +105,9 @@
         "scope": "user",
         "installPath": "/Users/arkashjain/.claude/plugins/cache/claude-plugins-official/pyright-lsp/1.0.0",
         "version": "1.0.0",
-        "installedAt": "2026-11-17T17:34:44.426Z",
-        "lastUpdated": "2026-11-17T17:34:44.426Z",
-        "gitCommitSha": "fd30cee3ecd5a8ee772733c5d20c0f2bae2da2f0"
+        "installedAt": "2026-12-08T21:43:00.897Z",
+        "lastUpdated": "2026-12-08T21:43:00.897Z",
+        "gitCommitSha": "c089d18a459b7dbe7f9bef0b72051eff412c5f80"
       }
     ]
   }
