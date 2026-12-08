@@ -1,0 +1,109 @@
+# ble.sh init file (auto-sourced by ble.sh on startup).
+# Goal: make bash feel as good as fish, without leaving bash.
+
+# === Inline autosuggestion (the fish gray-text feature) ==================
+# ble.sh's suggestion uses the `auto_complete` face, whose DEFAULT is
+# bg=254,fg=238 -- a light-gray BACKGROUND BOX. That box was the "highlight"
+# you saw. Drop the bg so the suggestion is plain dim-gray text, like fish.
+ble-face auto_complete=fg=242
+#   Accept the whole suggestion: Right arrow (at end of line) or End.
+#   Accept one word at a time:   Ctrl-Right / Alt-f.
+
+# Don't paint a red box over a momentarily-invalid line (e.g. a stray ")")
+# while you type -- keep the red text, lose the box.
+ble-face syntax_error=fg=203
+
+# === Live shared history (fish does this) ================================
+# Commands are instantly visible to every other open shell, and the history
+# file is shared live -- not merely appended when the shell exits.
+bleopt history_share=1
+
+# === Quiet, like fish ====================================================
+# By default ble.sh rings the audible bell on completion/edit errors. Mute it.
+bleopt edit_bell=
+
+# === Completion power (these are ALREADY ON by default in your ble.sh;
+# === pinned here so they're explicit and survive any future default change)
+bleopt complete_auto_complete=1   # inline gray suggestion as you type
+bleopt complete_ambiguous=1       # fuzzy / case-tolerant matching
+bleopt complete_menu_complete=1   # Tab cycles through candidates
+bleopt complete_menu_filter=1     # narrow the menu as you keep typing
+bleopt complete_menu_color=1      # colorize the completion menu
+
+# === Optional knobs (off by default; uncomment to taste) =================
+# Auto-pop the completion menu after a short idle instead of pressing Tab
+# (value is milliseconds). Closer to fish, but busier:
+# bleopt complete_auto_menu=300
+#
+# Turn the inline suggestion OFF entirely:
+# bleopt complete_auto_complete=
+#
+# Fully monochrome input (kill ALL of ble.sh's syntax coloring):
+# bleopt highlight_syntax=
+# bleopt highlight_filetype=
+
+# === Fish-style abbreviations ============================================
+# These expand inline when you press space/Enter and -- unlike aliases --
+# leave the REAL command on the line and in history (so you can edit before
+# running, and `history` shows `git status`, not `gs`). Your aliases in
+# ~/.bashrc are kept as a fallback for cases where expansion doesn't trigger.
+# Navigation/utility aliases (ls, cat, c, e, l, ll, tree...) are intentionally
+# NOT abbreviated -- you don't want those expanding into noise.
+
+# --- git ---
+ble-sabbrev gs='git status'
+ble-sabbrev gp='git push'
+ble-sabbrev ga='git add'
+ble-sabbrev gaa='git add --all'
+ble-sabbrev grm='git rm'
+ble-sabbrev gpu='git push -u origin $(git rev-parse --abbrev-ref HEAD)'
+ble-sabbrev gbd='git branch -d'
+ble-sabbrev gbD='git branch -D'
+ble-sabbrev gsw='git switch'
+ble-sabbrev gswc='git switch -c'
+ble-sabbrev gcm='git commit -m'
+ble-sabbrev gcam='git commit -am'
+ble-sabbrev gac='git add --all && git commit -m'
+ble-sabbrev gd='git diff'
+ble-sabbrev gds='git diff --staged'
+ble-sabbrev gl='git pull'
+ble-sabbrev grb='git rebase'
+ble-sabbrev grbc='git rebase --continue'
+ble-sabbrev grba='git rebase --abort'
+ble-sabbrev grbi='git rebase -i'
+ble-sabbrev gf='git fetch'
+ble-sabbrev gsur='git submodule update --recursive'
+ble-sabbrev glog='git log --oneline --decorate --all --graph'
+ble-sabbrev gme='git shortlog -sn'
+ble-sabbrev gcount='git rev-list --count HEAD && git ls-files | xargs wc -l'
+
+# --- docker ---
+ble-sabbrev dps='docker ps'
+ble-sabbrev ds='docker stop'
+ble-sabbrev dpa='docker system prune -a -f --volumes'
+
+# --- rust ---
+ble-sabbrev cr='cargo run'
+ble-sabbrev ct='cargo test'
+ble-sabbrev cb='cargo build'
+ble-sabbrev cc='cargo check'
+ble-sabbrev cclip='cargo clippy'
+ble-sabbrev cfmt='cargo fmt'
+
+# --- go ---
+ble-sabbrev gr='go run'
+ble-sabbrev gt='go test'
+ble-sabbrev gb='go build'
+ble-sabbrev gc='go clean'
+ble-sabbrev gmod='go mod'
+
+# --- python ---
+ble-sabbrev ve='source env/bin/activate'
+ble-sabbrev venv='source .venv/bin/activate'
+ble-sabbrev dve='deactivate'
+ble-sabbrev pipr='pip install -r requirements.txt'
+ble-sabbrev pipf='pip freeze > requirements.txt'
+ble-sabbrev pyst='touch .gitignore && touch requirements.txt && touch README.md && python3 -m venv env && source env/bin/activate'
+
+# Skipped on purpose (special chars / interactive fzf pickers that must run
+# as-is, not expand): gp!, gbdf, gbDf, gswf, gbda.

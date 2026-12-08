@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.arkash.npm-global-upgrade</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/arkashjain/.local/bin/npm-global-upgrade.sh</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>9</integer>
+        <key>Minute</key>
+        <integer>5</integer>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/Users/arkashjain/Library/Logs/npm-global-upgrade.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/arkashjain/Library/Logs/npm-global-upgrade.log</string>
+</dict>
+</plist>

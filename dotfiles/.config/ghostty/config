@@ -1,0 +1,106 @@
+# ============================================================================
+# ghostty config — cmux-optimized
+# Source: github.com/manaflow-ai/cmux/issues/1657 (yigitkonur)
+# Reload in cmux: Cmd+Shift+,
+# ============================================================================
+
+# --- theme --- FLIP THIS: change "dark" to "light" (or back), then cmd+shift+,
+config-file = theme-dark.conf
+
+# --- fonts ------------------------------------------------------------------
+font-family = JetBrainsMono Nerd Font
+font-family-bold = JetBrainsMono Nerd Font
+font-family-italic = JetBrainsMono Nerd Font
+font-family-bold-italic = JetBrainsMono Nerd Font
+font-size = 11
+font-thicken = true
+font-thicken-strength = 64
+font-feature = calt
+font-feature = liga
+font-codepoint-map = U+2500-U+259F=Menlo
+
+# --- cursor shape/behavior (color lives in theme.conf) ----------------------
+cursor-style = block
+cursor-style-blink = false
+cursor-opacity = 0.9
+
+# --- transparency & blur ----------------------------------------------------
+background-opacity = 0.95
+background-blur = macos-glass-regular
+
+# --- window & padding -------------------------------------------------------
+window-padding-x = 16
+window-padding-y = 12
+window-padding-balance = true
+window-padding-color = extend
+window-height = 35
+window-width = 120
+macos-titlebar-style = transparent
+window-decoration = auto
+window-colorspace = display-p3
+window-save-state = always
+window-show-tab-bar = auto
+
+# --- split panes (fill/divider colors live in theme.conf) -------------------
+unfocused-split-opacity = 0.65
+split-inherit-working-directory = true
+tab-inherit-working-directory = true
+window-inherit-working-directory = true
+window-inherit-font-size = true
+
+# --- scrollback -------------------------------------------------------------
+scrollback-limit = 50000
+
+# --- clipboard --------------------------------------------------------------
+clipboard-read = allow
+clipboard-write = allow
+clipboard-trim-trailing-spaces = true
+clipboard-paste-protection = true
+clipboard-paste-bracketed-safe = true
+copy-on-select = clipboard
+
+# --- shell integration ------------------------------------------------------
+command = /opt/homebrew/bin/bash
+shell-integration = bash
+shell-integration-features = no-cursor
+term = xterm-256color
+confirm-close-surface = false
+
+# --- macos ------------------------------------------------------------------
+macos-option-as-alt = true
+macos-non-native-fullscreen = true
+focus-follows-mouse = false
+
+# --- resize overlay ---------------------------------------------------------
+resize-overlay = after-first
+resize-overlay-position = bottom-right
+resize-overlay-duration = 500ms
+
+# --- mouse ------------------------------------------------------------------
+cursor-click-to-move = true
+scroll-to-bottom = keystroke, no-output
+
+# --- keybindings ------------------------------------------------------------
+keybind = alt+left=esc:b
+keybind = alt+right=esc:f
+keybind = cmd+left=text:\x01
+keybind = cmd+right=text:\x05
+keybind = alt+backspace=text:\x17
+keybind = cmd+k=clear_screen
+keybind = cmd+equal=increase_font_size:2
+keybind = cmd+minus=decrease_font_size:2
+keybind = cmd+0=reset_font_size
+keybind = cmd+shift+comma=reload_config
+
+# --- tool launchers -----------------------------------------------------
+keybind = cmd+shift+g=text:lazygit\n
+keybind = cmd+shift+o=text:nvim $(fzf)\n
+keybind = cmd+shift+y=text:lazydocker\n
+keybind = ctrl+shift+f=text:rg --line-number --color=always '' | fzf --ansi\n
+keybind = ctrl+shift+t=text:fzf\n
+keybind = ctrl+shift+b=text:bat \n
+keybind = cmd+semicolon>g=text:lazygit\n
+keybind = cmd+semicolon>f=text:fzf\n
+keybind = cmd+semicolon>o=text:nvim $(fzf)\n
+keybind = cmd+semicolon>r=text:rg --line-number ''\x1b[D\x1b[D
+keybind = cmd+semicolon>h=text:fc -l -50 | fzf\n

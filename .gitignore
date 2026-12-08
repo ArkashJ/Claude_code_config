@@ -18,6 +18,7 @@
 !/hooks/
 !/rules/
 !/skills/
+!/dotfiles/
 
 # plugins/ is a large install tree; only the manifests are portable.
 !/plugins/

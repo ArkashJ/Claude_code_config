@@ -1,0 +1,2 @@
+#!/bin/sh
+exec java -XX:+UseParallelGC -cp "$HOME/.local/share/tlaplus/tla2tools.jar" tla2tex.TLA "$@"

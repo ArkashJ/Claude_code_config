@@ -1,0 +1,333 @@
+tap "arkashj/tap", "https://github.com/ArkashJ/homebrew-tap"
+tap "benmore-studio/benmore", trusted: { formulae: ["benmore"], casks: ["benmore"] }
+tap "coursier/formulas"
+tap "felixkratz/formulae", "https://github.com/FelixKratz/homebrew-formulae"
+tap "getsentry/tools"
+tap "hashicorp/tap"
+tap "heroku/brew"
+tap "homebrew/services"
+tap "mongodb/brew", trusted: true
+tap "nats-io/nats-tools"
+tap "ngrok/ngrok", trusted: true
+tap "stripe/stripe-cli"
+tap "twilio/brew"
+# Run your GitHub Actions locally
+brew "act"
+# Static analysis and lint tool, for (ba)sh scripts
+brew "shellcheck"
+# Static checker for GitHub Actions workflow files
+brew "actionlint"
+# Codec library for encoding and decoding AV1 video streams
+brew "aom"
+# Clean C library for processing UTF-8 Unicode data
+brew "utf8proc"
+# Manage package updates on remote hosts using SSH
+brew "apt-dater"
+# Code searching, linting, rewriting
+brew "ast-grep"
+# Official Amazon AWS command-line interface
+brew "awscli"
+# Programmable completion for Bash 4.2+
+brew "bash-completion@2"
+# Clone of cat(1) with syntax highlighting and Git integration
+brew "bat"
+# Toolchain of the web
+brew "biome"
+# Collection of portable C++ source libraries
+brew "boost"
+# Checks CloudFormation templates for compliance using a declarative syntax
+brew "cloudformation-guard"
+# Cross-platform make
+brew "cmake"
+# Dependency manager for Cocoa projects
+brew "cocoapods"
+# Containers for machine learning
+brew "cog"
+# Container runtimes on MacOS (and Linux) with minimal setup
+brew "colima"
+# GNU File, Shell, and Text utilities
+brew "coreutils"
+# Cryptography and SSL/TLS Toolkit
+brew "openssl@3"
+# Verification-aware programming language
+brew "dafny"
+# Diff that understands syntax
+brew "difftastic"
+# Load/unload environment variables based on $PWD
+brew "direnv"
+# Pack, ship and run any application as a lightweight container
+brew "docker"
+# Docker CLI plugin for extended build capabilities with BuildKit
+brew "docker-buildx"
+# Isolated development environments using Docker
+brew "docker-compose"
+# Platform keystore credential helper for Docker
+brew "docker-credential-helper"
+# Command-line tool for DigitalOcean
+brew "doctl"
+# More intuitive version of du in rust
+brew "dust"
+# Lean Theorem Prover installer and version manager
+brew "elan-init"
+# Modern replacement for 'ls'
+brew "exa"
+# Modern, maintained replacement for ls
+brew "eza"
+# Simple, fast and user-friendly alternative to find
+brew "fd"
+# Play, record, convert, and stream select audio and video codecs
+brew "ffmpeg"
+# Command-line fuzzy finder written in Go
+brew "fzf"
+# GNU awk utility
+brew "gawk"
+# New file format for still image compression
+brew "jpeg-xl"
+# OpenType text shaping engine
+brew "harfbuzz"
+# Package compiler and linker metadata toolkit
+brew "pkgconf"
+# Postgres C API library
+brew "libpq"
+# PDF rendering library (based on the xpdf-3.0 code base)
+brew "poppler"
+# Geospatial Data Abstraction Library
+brew "gdal"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
+# Interact with Google Gemini AI models from the command-line
+brew "gemini-cli"
+# Scanner for secrets and sensitive data in code
+brew "ggshield"
+# GitHub command-line tool
+brew "gh"
+# GIF image/animation creator/editor
+brew "gifsicle"
+# Highest-quality GIF encoder based on pngquant
+brew "gifski"
+# Distributed revision control system
+brew "git"
+# Automatic git commit --fixup
+brew "git-absorb"
+# Syntax-highlighting pager for git and diff output
+brew "git-delta"
+# Quickly rewrite git repository history
+brew "git-filter-repo"
+# Git extension for versioning large files
+brew "git-lfs"
+# Audit git repos for secrets
+brew "gitleaks"
+# Render markdown on the CLI
+brew "glow"
+# Framework for layout and rendering of i18n text
+brew "pango"
+# Command-driven, interactive function plotting
+brew "gnuplot"
+# Open source programming language to build simple/reliable/efficient software
+brew "go"
+# CLI for Drive, Gmail, Calendar, Sheets, Docs, Chat, Admin, and more
+brew "googleworkspace-cli"
+# Library to render SVG files using Cairo
+brew "librsvg"
+# Graph visualization software from AT&T and Bell Labs
+brew "graphviz"
+# Command-line interface for Hetzner Cloud
+brew "hcloud"
+# Configurable static site generator
+brew "hugo"
+# Command-line benchmarking tool
+brew "hyperfine"
+# Java language specific implementation of the Language Server Protocol
+brew "jdtls"
+# Lightweight and flexible command-line JSON processor
+brew "jq"
+# Handy way to save and run project-specific commands
+brew "just"
+# Simple terminal UI for git commands
+brew "lazygit"
+# Implementation of the file(1) command
+brew "libmagic"
+# Rainbows and unicorns in your console!
+brew "lolcat"
+# Clone of ls with colorful output, file type icons, and more
+brew "lsd"
+# Security and system auditing tool to harden systems
+brew "lynis"
+# Java-based project management
+brew "maven"
+# Syntax-aware git merge driver
+brew "mergiraf"
+# Polyglot runtime manager (asdf rust clone)
+brew "mise"
+# Deep clean and optimize your Mac
+brew "mole"
+# Open source relational database management system
+brew "mysql-client@8.4"
+# Fast, highly customisable system info script
+brew "neofetch"
+# Ambitious Vim-fork focused on extensibility and agility
+brew "neovim"
+# Port scanning utility for large networks
+brew "nmap"
+# High-performance linter for JavaScript and TypeScript written in Rust
+brew "oxlint"
+# Swiss-army knife of markup format conversion
+brew "pandoc"
+# Adds support for geographic objects to PostgreSQL
+brew "postgis"
+# Ultra-fast CSV data-wrangling toolkit
+brew "qsv"
+# Develop and deploy code with zero configuration
+brew "railway"
+# Persistent key-value database, with built-in net interface
+brew "redis"
+# Search tool like grep and The Silver Searcher
+brew "ripgrep"
+# Wrapper around ripgrep that adds multiple rich file types
+brew "ripgrep-all"
+# CLI proxy to minimize LLM token consumption
+brew "rtk"
+# Extremely fast Python linter, written in Rust
+brew "ruff"
+# Intuitive find & replace CLI
+brew "sd"
+# Assigns custom icons to webloc files
+brew "setweblocthumb"
+# Create beautiful image of your source code
+brew "silicon"
+# Super fast C++ logging library
+brew "spdlog"
+# Generate type safe Go from SQL
+brew "sqlc"
+# Cross-shell prompt for astronauts
+brew "starship"
+# Core SystemC language and examples
+brew "systemc"
+# OCR (Optical Character Recognition) engine
+brew "tesseract"
+# Official tldr client written in Rust
+brew "tlrc"
+# Terminal multiplexer
+brew "tmux"
+# Program that allows you to count code, quickly
+brew "tokei"
+# Display directories as trees (with optional color/HTML output)
+brew "tree"
+# Command-line tool for sharing terminal over the web
+brew "ttyd"
+# Source code spell checker
+brew "typos-cli"
+# Extremely fast Python package installer and resolver, written in Rust
+brew "uv"
+# Your CLI home video recorder
+brew "vhs"
+# Execute commands when watched files change
+brew "watchexec"
+# Watch files and take action when they change
+brew "watchman"
+# Internet file retriever
+brew "wget"
+# Port of OpenAI's Whisper model in C/C++
+brew "whisper.cpp"
+# Process YAML, JSON, XML, CSV and properties documents from the CLI
+brew "yq"
+# Programming language designed for robustness, optimality, and clarity
+brew "zig"
+# Shell extension to navigate your filesystem faster
+brew "zoxide"
+# Reduce Claude Code session transcripts to the turns worth reviewing
+brew "arkashj/tap/harness-extractor", trusted: true
+# Evidence-first frontend verification CLI
+brew "benmore-studio/benmore/qa", trusted: true
+# Launcher for Coursier
+brew "coursier/formulas/coursier", trusted: true
+# A window border system for macOS
+brew "felixkratz/formulae/borders", trusted: true
+# The Sentry Wizard helps you set up your projects with Sentry
+brew "getsentry/tools/sentry-wizard", trusted: true
+# Terraform
+brew "hashicorp/tap/terraform", trusted: true
+# Everything you need to get started with Heroku
+brew "heroku/brew/heroku", trusted: true
+# NATS utility
+brew "nats-io/nats-tools/nats", trusted: true
+# Stripe CLI utility
+brew "stripe/stripe-cli/stripe", trusted: true
+# unleash the power of Twilio from your command prompt
+brew "twilio/brew/twilio", trusted: true
+# Scaffold locally, ship edits to a live dev URL, and deploy - one Go binary
+cask "benmore-studio/benmore/benmore-cli", trusted: true
+# Open source desktop password manager with encrypted vault and autofilling
+cask "bitwarden"
+# Monitors common persistence locations
+cask "blockblock"
+# Free app that makes your Internet safer
+cask "cloudflare-warp"
+# Block websites, games and applications
+cask "cold-turkey-blocker"
+# Hack patched with Nerd Fonts developer icons
+cask "font-hack-nerd-font"
+# Monospaced coding face with a tall lowercase and programming ligatures
+cask "font-jetbrains-mono"
+# San Francisco system typeface for Apple platforms
+cask "font-sf-pro"
+# Terminal emulator that uses platform-native UI and GPU acceleration
+cask "ghostty"
+# Tool to show what is persistently installed on the computer
+cask "knockknock"
+# Free cross-platform office suite, fresh version
+cask "libreoffice"
+# Open-source firewall to block unknown outgoing connections
+cask "lulu"
+# File system integration
+cask "macfuse"
+# Reverse proxy, secure introspectable tunnels to localhost
+cask "ngrok"
+# SQL powered operating system instrumentation and analytics
+cask "osquery"
+# Plugin for AWS CLI to start and end sessions that connect to managed instances
+cask "session-manager-plugin"
+# Tool that provides consistent, highly configurable symbols for apps
+cask "sf-symbols"
+go "github.com/rhysd/actionlint/cmd/actionlint"
+go "github.com/air-verse/air"
+go "github.com/klauspost/asmfmt/cmd/asmfmt"
+go "github.com/go-delve/delve/cmd/dlv"
+go "github.com/kisielk/errcheck"
+go "github.com/davidrjenni/reftools/cmd/fillstruct"
+go "github.com/rogpeppe/godef"
+go "golang.org/x/tools/cmd/goimports"
+go "github.com/golangci/golangci-lint/cmd/golangci-lint"
+go "github.com/fatih/gomodifytags"
+go "golang.org/x/tools/gopls"
+go "golang.org/x/tools/cmd/gorename"
+go "github.com/jstemmer/gotags"
+go "golang.org/x/vuln/cmd/govulncheck"
+go "golang.org/x/tools/cmd/guru"
+go "github.com/koron/iferr"
+go "github.com/josharian/impl"
+go "honnef.co/go/tools/cmd/keyify"
+go "maelstrom-echo"
+go "github.com/golang-migrate/migrate/v4/cmd/migrate"
+go "github.com/fatih/motion"
+go "github.com/perplexityai/numbat/cmd/numbat"
+go "github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen"
+go "github.com/mgechev/revive"
+go "github.com/sqlc-dev/sqlc/cmd/sqlc"
+go "honnef.co/go/tools/cmd/staticcheck"
+cargo "cargo-nextest"
+cargo "ck-search"
+uv "checkov"
+uv "graphifyy"
+uv "pip-audit"
+uv "ty"
+npm "@mariozechner/pi-coding-agent"
+npm "@modelcontextprotocol/inspector"
+npm "@playwright/cli"
+npm "ben-portal"
+npm "chrome-devtools-mcp"
+npm "deno"
+npm "esbuild"
+npm "odiff-bin"
+npm "omniboard"
+npm "vercel"

@@ -1,0 +1,41 @@
+# ~/.inputrc — readline config for fish-like completion & editing
+$include /etc/inputrc
+
+# --- Completion behavior -----------------------------------------------------
+# tab-complete regardless of case; treat - and _ as equivalent
+set completion-ignore-case on
+set completion-map-case on
+# one Tab shows all matches (no double-tap)
+set show-all-if-ambiguous on
+set show-all-if-unmodified on
+# show common prefix, then cycle through matches
+set menu-complete-display-prefix on
+# colorize the completion list by file type, highlight matched prefix
+set colored-stats on
+set colored-completion-prefix on
+# append type indicators (/ * @) in the completion list
+set visible-stats on
+set mark-symlinked-directories on
+set completion-query-items 200
+set page-completions off
+set skip-completed-text on
+
+# Tab cycles matches forward, Shift-Tab backward (fish-style menu)
+TAB: menu-complete
+"\e[Z": menu-complete-backward
+
+# --- History search ----------------------------------------------------------
+# Up/Down search history filtered by what you've already typed
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+
+# --- Editing niceties --------------------------------------------------------
+# no terminal bell on ambiguous complete
+set bell-style none
+# safe multi-line paste
+set enable-bracketed-paste on
+set echo-control-characters off
+# display UTF-8 / accented chars correctly
+set input-meta on
+set output-meta on
+set convert-meta off

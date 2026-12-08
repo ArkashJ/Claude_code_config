@@ -11,6 +11,24 @@ Then start `claude` in any repo. `CLAUDE.md` is the rulebook, `hooks/guard-bash.
 known-bad shell patterns (sleep-polling, `cd &&` chains, pkill, unquoted heredocs), and
 `/start` · `/wrap` · `/refute-pr` · `/derive` are the main commands. Everything below is detail.
 
+## Dotfiles (shells, Neovim, Codex, tools)
+
+`dotfiles/` holds the rest of the machine: bash/zsh/fish, Neovim (Lua), Ghostty, Zed, tmux, starship,
+git (mergiraf driver), atuin, mise, ripgrep, Codex hooks plus a redacted `config.example.toml`, helper
+scripts (`tlc`, `mac-sweep` lives in `commands/bin`), launchd jobs and a `Brewfile` of every package.
+`dotfiles/MANIFEST` lists them. On this machine each path is a symlink into the repo, so edits are
+tracked; `claude-sync adopt` links them on a new machine (old files go to `~/dotfiles-backup-<ts>/`),
+then `brew bundle --file ~/.claude/dotfiles/Brewfile` installs the tools.
+
+```sh
+dotfiles status    # linked / differs / missing per path
+dotfiles capture   # pull a new live file into the repo (add its line to MANIFEST first)
+dotfiles check     # gitleaks + AWS-id scan; claude-sync refuses to push on a hit
+```
+
+No secrets in dotfiles: API keys live in the macOS Keychain (`SHELL_SECRETS_ENV`, read once by
+`.bashrc`). Client-specific tools and `~/.ssh/config` stay out: this repo is public.
+
 Portable half of `~/.claude`. Runtime state (transcripts, caches, session locks, plugin
 install trees) is ignored — see `.gitignore`. This repo is the whole config surface.
 
@@ -22,7 +40,7 @@ install trees) is ignored — see `.gitignore`. This repo is the whole config su
 |                           | `claude-sync`; the live `settings.json` is untracked (this repo is       |
 |                           | public, and auto-mode is only honored from `~/.claude/settings.json`)    |
 | `commands/*.md`           | Slash commands: `/refute-pr` lives here; the rest link into Automated_QA |
-| `commands/bin/`           | `claude-sync`, `sync-skills.sh`, `repo-hygiene.sh`, `resolve-plan.sh`    |
+| `commands/bin/`           | `claude-sync`, `dotfiles`, `mac-sweep`, `sync-skills.sh`, `repo-hygiene.sh` |
 | `hooks/`                  | `guard-bash.sh` PreToolUse guard (wired in settings) + its self-test     |
 | `CHANGELOG.md`            | Release notes per tag                                                    |
 | `commands/.codex/`        | `sync.sh`: Codex prompts + skills for start/wrap/mission/refute-pr, and  |

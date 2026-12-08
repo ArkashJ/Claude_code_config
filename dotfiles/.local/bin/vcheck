@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# vcheck — automated visual checks driven by the live playwright-cli session.
+#   vcheck base urls.txt [conc]   capture baseline           -> .vcheck/base/
+#   vcheck diff urls.txt [conc]   capture current, pixel-diff -> .vcheck/cur/ + .vcheck/diff/
+# Exit: 0 = no visual change, 1 = changes found (CHANGED/NEW lines name the diff PNGs), 2 = usage/setup.
+# Captures inherit the session's login; animations/transitions are disabled by pcap.sh for determinism.
+set -euo pipefail
+CMD="${1:?usage: vcheck base|diff urls.txt [conc]}"
+URLS="${2:?usage: vcheck base|diff urls.txt [conc]}"
+CONC="${3:-6}"
+PCAP="$HOME/.claude/skills/playwright-cli/references/pcap.sh"
+D=.vcheck
+
+# ensure a browser session exists
+playwright-cli --raw eval "1" >/dev/null 2>&1 || playwright-cli open >/dev/null 2>&1
+
+case "$CMD" in
+  base)
+    rm -rf "$D/base"; mkdir -p "$D/base"
+    bash "$PCAP" "$URLS" "$D/base" "$CONC" >/dev/null
+    echo "baseline: $(ls "$D/base" | wc -l | tr -d ' ') pages -> $D/base/"
+    ;;
+  diff)
+    [ -d "$D/base" ] || { echo "no baseline — run: vcheck base $URLS" >&2; exit 2; }
+    rm -rf "$D/cur" "$D/diff"; mkdir -p "$D/cur" "$D/diff"
+    bash "$PCAP" "$URLS" "$D/cur" "$CONC" >/dev/null
+    changed=0
+    for cur in "$D"/cur/*.png; do
+      name=$(basename "$cur")
+      if [ ! -f "$D/base/$name" ]; then echo "NEW      $name (no baseline)"; changed=1; continue; fi
+      if odiff --antialiasing "$D/base/$name" "$cur" "$D/diff/$name" >/dev/null 2>&1; then
+        echo "SAME     $name"
+      else
+        echo "CHANGED  $name  base=$D/base/$name cur=$cur diff=$D/diff/$name"; changed=1
+      fi
+    done
+    exit $changed
+    ;;
+  *) echo "usage: vcheck base|diff urls.txt [conc]" >&2; exit 2 ;;
+esac

@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# dotfiles — shells, editors, Codex and tool configs live in ~/.claude/dotfiles (this public repo).
+#   dotfiles capture   copy live files into the repo (first adoption; skips paths already linked),
+#                      regenerate Brewfile + redacted Codex config example
+#   dotfiles link      make every "link" path a symlink into the repo (old file -> ~/dotfiles-backup-<ts>/),
+#                      copy "copy" paths out
+#   dotfiles check     gitleaks over dotfiles/ (claude-sync refuses to commit on a hit)
+#   dotfiles status    one line per path: linked | differs | missing
+set -uo pipefail
+CFG=${CFG:-$HOME/.claude}; D=$CFG/dotfiles; M=$D/MANIFEST
+entries() { rg -v '^\s*(#|$)' "$M"; }
+
+capture_one() {
+  local mode=$1 p=$2 src=$HOME/$2 dst=$D/$2
+  [ -e "$src" ] || return 0
+  [ "$mode" = link ] && [ -L "$src" ] && return 0
+  mkdir -p "$(dirname "$dst")"
+  if [ -d "$src" ]; then rsync -a --delete --exclude .git --exclude '*.bak*' --exclude '*.backup' "$src/" "$dst/"
+  else cp -p "$src" "$dst"; fi
+  echo "captured $p"
+}
+generated() {
+  command -v brew >/dev/null && brew bundle dump --force --no-vscode --file="$D/Brewfile" >/dev/null 2>&1 && echo "Brewfile $(rg -c . "$D/Brewfile") lines"
+  [ -f "$HOME/.mise.toml" ] || true
+  if [ -f "$HOME/.codex/config.toml" ]; then
+    mkdir -p "$D/.codex"
+    python3 -I - "$HOME/.codex/config.toml" "$D/.codex/config.example.toml" <<'PY'
+import re, sys
+src, dst = sys.argv[1], sys.argv[2]
+secret = re.compile(r'^(\s*[A-Za-z0-9_]*(KEY|TOKEN|SECRET|PASSWORD|ORGANIZATION_ID|AUTH)[A-Za-z0-9_]*\s*=\s*)".*"\s*$', re.I)
+out = []; skip = False
+for line in open(src):
+    if line.startswith('['):  # machine-local tables name client project paths: never publish them
+        skip = line.startswith(('[projects.', '[hooks.state.'))
+    if skip: continue
+    line = re.sub(r'\b\d{12}\b', '<AWS_ACCOUNT_ID>', line)
+    m = secret.match(line.rstrip('\n'))
+    out.append(m.group(1) + '"<set-me>"\n' if m else line)
+open(dst, 'w').write(''.join(out))
+PY
+    echo "codex config.example.toml redacted"
+  fi
+}
+link_one() {
+  local mode=$1 p=$2 src=$D/$2 dst=$HOME/$2
+  [ -e "$src" ] || { echo "missing in repo: $p"; return 0; }
+  if [ "$mode" = copy ]; then
+    cmp -s "$src" "$dst" 2>/dev/null || { mkdir -p "$(dirname "$dst")"; cp -p "$src" "$dst"; echo "copied $p"; }
+    return 0
+  fi
+  [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ] && return 0
+  if [ -e "$dst" ] || [ -L "$dst" ]; then
+    BK=${BK:-$HOME/dotfiles-backup-$(date +%Y%m%d-%H%M%S)}
+    mkdir -p "$BK/$(dirname "$p")"; mv "$dst" "$BK/$p"
+  fi
+  mkdir -p "$(dirname "$dst")"; ln -s "$src" "$dst"; echo "linked $p"
+}
+case "${1:-status}" in
+  capture) entries | while read -r mode p; do capture_one "$mode" "$p"; done; generated ;;
+  link)    entries | while read -r mode p; do link_one "$mode" "$p"; done ;;
+  check)   gitleaks dir "$D" --redact --no-banner --exit-code 1 >/dev/null 2>&1 \
+             || { echo "dotfiles: gitleaks found a secret under $D (run: gitleaks dir $D --redact)" >&2; exit 1; }
+           ! rg -q '\b[0-9]{12}\b' -g '!Brewfile' -g '!*.json' -g '!lazy-lock.json' "$D" \
+             || { echo "dotfiles: 12-digit id (AWS account?) under $D" >&2; rg -l '\b[0-9]{12}\b' -g '!Brewfile' -g '!*.json' "$D" >&2; exit 1; } ;;
+  status)  entries | while read -r mode p; do
+             if [ "$mode" = link ] && [ -L "$HOME/$p" ] && [ "$(readlink "$HOME/$p")" = "$D/$p" ]; then s=linked
+             elif [ "$mode" = copy ] && cmp -s "$D/$p" "$HOME/$p" 2>/dev/null; then s=same
+             elif [ -e "$HOME/$p" ]; then s=differs; else s=missing; fi
+             printf '%-8s %s\n' "$s" "$p"; done ;;
+  *) sed -n '2,8p' "$0"; exit 2 ;;
+esac

@@ -1,0 +1,16 @@
+# Starship prompt config.
+#
+# The prompt was showing two "on ☁️" segments that looked like a duplicate:
+#   on ☁️  (us-east-2)            <- the [aws] module (region from ~/.aws/config)
+#   on ☁️  arkashjain17@gmail.com  <- the [gcloud] module (active account)
+# They share the same ☁️ icon, so they read as one segment printed twice.
+# Disabling both removes the cloud clutter from every prompt.
+#
+# Want one back? Set `disabled = false` on whichever you care about. To keep
+# both but tell them apart, give one a different `symbol` (e.g. symbol = "🅰️ ").
+
+[aws]
+disabled = true
+
+[gcloud]
+disabled = true

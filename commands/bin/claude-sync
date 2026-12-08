@@ -19,6 +19,8 @@ case "${1:-push}" in
     # --autostash: uncommitted local edits ride along instead of blocking the pull.
     git -C "$CFG" pull -q --rebase --autostash
     sh "$CFG/commands/bin/link-skills.sh" >/dev/null || echo "claude-sync: link-skills failed (skills may be duplicated)" >&2
+    # Machines that adopted dotfiles (~/.bashrc links into the repo) pick up new MANIFEST entries.
+    [ "$(readlink "$HOME/.bashrc" 2>/dev/null)" != "$CFG/dotfiles/.bashrc" ] || "$CFG/commands/bin/dotfiles" link >/dev/null
     exit 0
     ;;
   adopt)
@@ -81,6 +83,8 @@ PY
       done
     fi
     sh "$CFG/commands/bin/link-skills.sh" || echo "adopt:  link-skills failed" >&2
+    # Shells, editors, Codex and tool configs: old files go to ~/dotfiles-backup-<ts>/.
+    "$CFG/commands/bin/dotfiles" link || echo "adopt:  dotfiles link failed" >&2
     echo "adopt:  $CFG now tracks $REMOTE at $(git -C "$CFG" rev-parse --short HEAD)"
     exit 0
     ;;
@@ -134,6 +138,10 @@ sh "$CFG/commands/bin/link-skills.sh" || echo "claude-sync: link-skills failed (
 # Take the other machines' changes first so the push is never rejected.
 git -C "$CFG" pull -q --rebase --autostash ||
   { echo "claude-sync: pull failed -- resolve in $CFG, then rerun" >&2; exit 1; }
+# Dotfiles: refresh generated files (Brewfile, redacted Codex config), and refuse to publish a
+# secret -- this repo is public.
+"$CFG/commands/bin/dotfiles" capture >/dev/null
+"$CFG/commands/bin/dotfiles" check || exit 1
 git -C "$CFG" add -A
 if git -C "$CFG" diff --cached --quiet; then
   echo "config: already in sync"

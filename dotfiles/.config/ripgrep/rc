@@ -1,0 +1,9 @@
+--smart-case
+--hidden
+--glob=!.git/
+--glob=!*.lock
+--glob=!package-lock.json
+--glob=!pnpm-lock.yaml
+--glob=!go.sum
+--max-columns=2000
+--max-columns-preview

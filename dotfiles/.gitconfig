@@ -1,0 +1,36 @@
+# This is Git's per-user configuration file.
+[user]
+	name = Arkash Jain
+	email = 86805856+ArkashJ@users.noreply.github.com
+# Please adapt and uncomment the following lines:
+#	name = Arkash Jain
+#	email = arkashjain@crc-dot1x-nat-10-239-44-195.bu.edu
+[filter "lfs"]
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+	clean = git-lfs clean -- %f
+[core]
+	excludesFile = ~/.gitignore_global
+	pager = cat
+	hooksPath = /Users/arkashjain/.config/git/hooks
+	attributesfile = /Users/arkashjain/.config/git/attributes
+[credential]
+	helper = cache --timeout=3600
+[credential "https://github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://git.heroku.com"]
+	helper = !heroku git:credentials
+[branch]
+	autoSetupMerge = simple
+[push]
+	autoSetupRemote = true
+[merge "mergiraf"]
+	name = mergiraf
+	driver = mergiraf merge --git %O %A %B -s %S -x %X -y %Y -p %P -l %L
+[rerere]
+	enabled = false

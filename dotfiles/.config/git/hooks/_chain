@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Global git hooks (git config --global core.hooksPath). pre-commit blocks staged secrets with gitleaks;
+# every hook then runs the repo's own .git/hooks/<name>, which core.hooksPath would otherwise skip.
+# Repos with their own local core.hooksPath (husky etc.) bypass this file entirely.
+set -u
+name=$(basename "$0")
+if [ "$name" = pre-commit ] && [ -z "${SKIP_GITLEAKS:-}" ] && command -v gitleaks >/dev/null; then
+  if ! out=$(gitleaks git --pre-commit --staged --redact --no-banner -v . 2>&1); then
+    echo "$out" >&2
+    echo "gitleaks: a secret is staged. Unstage it. False alarm? SKIP_GITLEAKS=1 git commit ..." >&2
+    exit 1
+  fi
+fi
+repo_hook="$(git rev-parse --git-common-dir)/hooks/$name"
+if [ -x "$repo_hook" ]; then exec "$repo_hook" "$@"; fi
+exit 0
