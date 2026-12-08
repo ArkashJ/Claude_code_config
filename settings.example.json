@@ -97,11 +97,7 @@
   },
   "model": "opus",
   "skillOverrides": {
-    "connect-recommend": "off",
-    "stripe-best-practices": "off",
-    "stripe-docs": "off",
     "find-skills": "off",
-    "playwright-best-practices": "off",
     "frontend-verify": "off",
     "featuredev": "off",
     "map": "off",
@@ -228,7 +224,8 @@
     "html-plan@claude-community": false,
     "jdtls-lsp@claude-plugins-official": true,
     "untangle-codebase@caldo-skills": false,
-    "stripe@anthropic-plugin-directory": false
+    "stripe@anthropic-plugin-directory": false,
+    "pyright-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
