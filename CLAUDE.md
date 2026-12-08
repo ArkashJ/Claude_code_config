@@ -112,7 +112,9 @@ delimiters (`<<'EOF'`; guard-bash blocks an unquoted one whose body holds a back
   `hyperfine`; sizing claim → `tokei`.
 - **Three languages, one toolchain each.** Go (the largest codebases): the `go` toolchain, gopls,
   `go vet`. TS: `bun` (`bun install|run|x`, `bun add -g`), never npm/npx/yarn/pnpm unless the repo's
-  lockfile pins one (node stays installed: Next.js, Playwright and the LSP plugins run on it). Python:
+  lockfile pins one (node stays installed: Next.js, Playwright and the LSP plugins run on it). Tool
+  versions come from `mise` (it honours `.nvmrc`, `.node-version`, `.tool-versions`, `mise.toml`; agent
+  shells get its shims); never nvm. Python:
   `uv` (`uv run|add|sync`, `uvx`), never pip, venv or poetry; `ty` only where the repo configures no
   checker (it is young; an existing basedpyright/pyright config wins). No new language without a reason
   in the PR.
