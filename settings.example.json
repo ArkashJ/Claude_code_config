@@ -7,7 +7,8 @@
     "CLAUDE_CODE_SUBAGENT_MODEL": "claude-sonnet-5-5",
     "CLAUDE_AUTO_BACKGROUND_TASKS": "1",
     "CLAUDE_CODE_ENABLE_EXPERIMENTAL_ADVISOR_TOOL": "1",
-    "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1"
+    "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1",
+    "RIPGREP_CONFIG_PATH": "~/.config/ripgrep/rc"
   },
   "permissions": {
     "allow": [
@@ -34,7 +35,52 @@
       "Bash(AWS_PROFILE=noble terraform *)",
       "Bash(AWS_PROFILE=noble make prod-manage *)",
       "Bash(AWS_PROFILE=noble AWS_MANAGE_YES=1 */bin/aws-manage.sh *)",
-      "Bash(gh issue edit 753 *)"
+      "Bash(rg *)",
+      "Bash(fd *)",
+      "Bash(ast-grep *)",
+      "Bash(tokei *)",
+      "Bash(dust *)",
+      "Bash(difft *)",
+      "Bash(hyperfine *)",
+      "Bash(git -C * status*)",
+      "Bash(git -C * log*)",
+      "Bash(git -C * diff*)",
+      "Bash(git -C * show*)",
+      "Bash(git -C * fetch*)",
+      "Bash(git -C * worktree list*)",
+      "Bash(atuin search *)",
+      "Bash(atuin history list*)",
+      "Bash(go build *)",
+      "Bash(go test *)",
+      "Bash(go vet *)",
+      "Bash(gofmt *)",
+      "Bash(bun install*)",
+      "Bash(bun run *)",
+      "Bash(bun test*)",
+      "Bash(bun x *)",
+      "Bash(bun --cwd *)",
+      "Bash(uv run *)",
+      "Bash(uv sync*)",
+      "Bash(uv --directory *)",
+      "Bash(uvx *)",
+      "Bash(ty check*)",
+      "Bash(ruff *)",
+      "Bash(tlc *)",
+      "Bash(sany *)",
+      "Bash(pcal *)",
+      "Bash(dafny verify *)",
+      "Bash(dafny resolve *)",
+      "Bash(lsc *)",
+      "Bash(lake build*)",
+      "Bash(z3 *)",
+      "Bash(colima start*)",
+      "Bash(colima stop*)",
+      "Bash(colima status*)",
+      "Bash(docker ps*)",
+      "Bash(docker compose *)",
+      "Bash(docker logs *)",
+      "Bash(mac-sweep *)",
+      "Bash(wt-clean*)"
     ],
     "deny": [
       "Bash(AWS_PROFILE=noble terraform destroy*)",
@@ -42,7 +88,10 @@
     ],
     "ask": [
       "Bash(benmore sql * --write*)",
-      "Bash(benmore sql --write*)"
+      "Bash(benmore sql --write*)",
+      "Bash(docker system prune*)",
+      "Bash(docker volume prune -a*)",
+      "Bash(docker volume rm *)"
     ],
     "defaultMode": "auto"
   },
@@ -53,7 +102,14 @@
     "stripe-docs": "off",
     "find-skills": "off",
     "playwright-best-practices": "off",
-    "frontend-verify": "off"
+    "frontend-verify": "off",
+    "featuredev": "off",
+    "map": "off",
+    "ui-hunt": "off",
+    "checkpoint": "off",
+    "review-queue": "off",
+    "backend-edges": "off",
+    "vocabulary": "off"
   },
   "hooks": {
     "SessionStart": [
@@ -172,7 +228,7 @@
     "html-plan@claude-community": false,
     "jdtls-lsp@claude-plugins-official": true,
     "untangle-codebase@caldo-skills": false,
-    "stripe@anthropic-plugin-directory": true
+    "stripe@anthropic-plugin-directory": false
   },
   "extraKnownMarketplaces": {
     "ponytail": {

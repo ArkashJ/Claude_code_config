@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# mac-sweep: regenerable caches and idle VMs, never live data. Run by launchd (owner-approved 2026-12-08):
+#   --idle   every 30 min: stop Colima when no container runs (~1 GB RSS held idle)
+#   --weekly Sunday 04:00: caches, anonymous docker volumes, merged worktrees, Codex sessions > 14 days
+# Named docker volumes (dev databases) are never touched. Log: ~/Library/Logs/mac-sweep.log
+set -uo pipefail
+export PATH="/opt/homebrew/bin:$HOME/.local/bin:$HOME/.bun/bin:$PATH"
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*"; }
+idle() {
+  colima status >/dev/null 2>&1 || return 0
+  if [ -z "$(docker ps -q 2>/dev/null)" ]; then log "colima idle, stopping"; colima stop; fi
+}
+weekly() {
+  local before; before=$(df -k / | awk 'NR==2{print $4}')
+  brew cleanup --prune=all -s >/dev/null 2>&1
+  uv cache prune >/dev/null 2>&1
+  if docker info >/dev/null 2>&1; then
+    docker image prune -f >/dev/null
+    docker builder prune -f --keep-storage 2GB >/dev/null
+    docker volume prune -f >/dev/null          # anonymous only; named volumes stay
+  fi
+  find "$HOME/.codex/sessions" -type f -mtime +14 -delete 2>/dev/null
+  find "$HOME/.codex/sessions" -mindepth 1 -type d -empty -delete 2>/dev/null
+  find "$HOME/.claude/paste-cache" "$HOME/.claude/shell-snapshots" "$HOME/.claude/file-history" -type f -mtime +14 -delete 2>/dev/null
+  # Lazy bash completions: one symlink per brew completion file (see ~/.bashrc).
+  d="$HOME/.local/share/bash-completion/completions"; mkdir -p "$d"
+  find "$d" -type l ! -exec test -e {} \; -delete 2>/dev/null
+  for f in /opt/homebrew/etc/bash_completion.d/*; do
+    n=$(basename "$f"); n=${n%-completion.bash}; n=${n%.bash}
+    [ "$n" = git-prompt.sh ] || ln -sf "$f" "$d/$n"
+  done
+  [ -x "$HOME/.local/bin/wt-clean" ] && "$HOME/.local/bin/wt-clean" >/dev/null 2>&1
+  log "weekly freed $(( ($(df -k / | awk 'NR==2{print $4}') - before) / 1024 )) MB"
+}
+case "${1:-}" in --idle) idle ;; --weekly) weekly ;; *) echo "usage: mac-sweep --idle|--weekly" >&2; exit 2 ;; esac
