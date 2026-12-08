@@ -68,7 +68,8 @@ claude-sync adopt  # one-time: point an existing ~/.claude at this remote
 
 1. `curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/commands/bin/claude-sync | sh -s adopt`
    (links CLAUDE.md, skills, hooks, and every dotfile; old files go to `~/dotfiles-backup-<ts>/`)
-2. `brew bundle --file ~/.claude/dotfiles/Brewfile` (every formula, cask, VS Code/Go/cargo tool)
+2. `brew bundle --file ~/.claude/dotfiles/Brewfile` (every formula, cask, VS Code/Go/cargo tool), then
+   `mise trust ~/.config/mise/config.toml` if mise warns (the shells set `MISE_TRUSTED_CONFIG_PATHS`)
 3. Tools installed outside Homebrew: `curl -sSfL https://setup.atuin.sh | sh` then `atuin login`;
    `curl -LsSf https://astral.sh/uv/install.sh | sh`; `curl -fsSL https://bun.sh/install | bash`;
    Claude Code and Codex from their installers. The shells start cleanly before these exist.
