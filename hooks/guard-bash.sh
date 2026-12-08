@@ -17,6 +17,8 @@
 #      state folds the foreign diff AND its message into whatever is committed
 #      next. REBASE_HEAD is deliberately not checked: git leaves it behind after
 #      a finished rebase (the main worktree had one with no rebase in progress).
+#   5. Recursive grep (any flag position, env/xargs/-exec prefixes): use rg.
+#   6. In-place edits: sed/gsed -i / --in-place, perl -pi: use Edit or sd.
 set -u
 cmd=$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("tool_input",{}).get("command",""))' 2>/dev/null || true)
 [ -n "$cmd" ] || exit 0
@@ -102,6 +104,14 @@ if printf '%s' "$cmd" | grep -Eq '(^|[;&|][[:space:]]*)git([[:space:]]+-C[[:spac
         exit 2
     fi
 fi
+# 2026-12-08 harvest of 30 days of transcripts (166k Bash calls): 2278 recursive `grep -r` (walks
+# node_modules/.git, floods context) and 380 `sed -i` (BSD vs GNU flags differ) despite rg/sd installed.
+# Pipe filters (`cmd | grep x`) and `sed -n` reads are fine and stay allowed. Detection tokenizes
+# (guard-bash-tools.py) so quoted text and heredoc bodies that mention these never match.
+case "$(printf '%s' "$cmd" | python3 "$(dirname "$0")/guard-bash-tools.py" 2>/dev/null)" in
+    grep) echo "BLOCKED by ~/.claude/hooks/guard-bash.sh: recursive grep. Use 'rg <pattern> <path>' (respects .gitignore, skips node_modules/.git); 'rg --no-config' to include lockfiles, '-uu' for ignored files." >&2; exit 2 ;;
+    sed) echo "BLOCKED by ~/.claude/hooks/guard-bash.sh: in-place sed/perl edit (flags differ on macOS vs GNU). Use the Edit tool, or 'sd <find> <replace> <file>' for a mechanical replace." >&2; exit 2 ;;
+esac
 # 2026-11-02 (S1 war room): an unquoted `<<EOF` heredoc carrying markdown ran its `backticks` as
 # commands and posted mangled text. Inside an unquoted heredoc, `x` is command substitution.
 if printf '%s' "$cmd" | python3 -c '

@@ -82,10 +82,19 @@ delimiters (`<<'EOF'`; guard-bash blocks an unquoted one whose body holds a back
 
 ## Fast CLI tools — prefer them over slow defaults
 
-`rg`/`fd` to search, `ast-grep` for structural search and rewrites, `sd` over `sed -i`, `difft` to read
-diffs, `ruff` (Python) and `oxlint`/`biome` (JS/TS) as the cheap lint before any E2E, `typos` on changed
-files, `tokei` to size a repo, `dust` for disk, `hyperfine` to back a speed claim, `watchexec` instead
-of a polling loop, `git absorb` to fold fixups. A repo's own configured linter wins over these.
+guard-bash blocks `grep -r` and `sed -i`: search the tree with `rg` (config `~/.config/ripgrep/rc` skips
+lockfiles and caps long lines; `rg --no-config` to bypass), files with `fd`, replace with Edit or `sd`.
+`cmd | grep x` and `sed -n` reads stay fine. Use the rest only at their trigger:
+
+- Rename or rewrite a code pattern across files → `ast-grep` (structural), not regex.
+- Corpus holds PDF/docx/xlsx/zip → `rga`, before any per-file extraction script.
+- CSV over a few MB → `qsv stats|frequency|search`, not a pandas one-off.
+- Before any E2E → the repo's linter, else `ruff` / `oxlint` / `biome`, plus `typos` on changed files.
+- Any speed claim → `hyperfine`. Any sizing claim → `tokei`.
+- "The command I ran before" → `atuin search --cmd-only <term>`.
+- Merge conflicts: git runs the `mergiraf` syntax-aware driver automatically (it leaves markers where it
+  cannot decide). `rerere` stays off: it replays one worktree's resolution into every lane with no markers.
+- Long-line files (jsonl, minified): rg caps lines at 2000 cols, so use `rg -o '.{0,80}PAT.{0,80}'`.
 
 ## Session and delivery
 

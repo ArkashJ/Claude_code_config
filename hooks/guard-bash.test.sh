@@ -50,7 +50,7 @@ check 2 "pkill/killall" 'pgrep -f storybook | xargs -r kill -9'
 # must allow
 check 0 "" 'kill 12345'
 check 0 "" 'kill "$(cat /tmp/lane.pid)"'
-check 0 "" 'grep -rn pkill scripts/'
+check 0 "" 'rg -n pkill scripts/'
 check 0 "" 'echo "never use pkill"'
 check 0 "" 'pgrep -fl next-server'
 check 0 "" 'playwright-cli -s=cg-trial-sc-owner close'
@@ -58,7 +58,7 @@ check 0 "" 'playwright-cli list'
 check 0 "" 'git -C /tmp/x status'
 check 0 "" 'uv --directory /tmp/x run pytest'
 check 0 "" 'python3 -c "import time; time.sleep(1)"'
-check 0 "" 'grep -rn "asleep" src/'
+check 0 "" 'rg -n "asleep" src/'
 check 0 "" 'echo cd /tmp/x'
 check 0 "" 'env -C /x/.claude/worktrees/lane ./scripts/check-tracked-artifacts.sh'
 check 0 "" '/x/.claude/worktrees/lane/scripts/check-tracked-artifacts.sh; git -C /x/.claude/worktrees/lane status'
@@ -90,6 +90,44 @@ check 2 "Retarget first" 'gh pr merge 10 -R o/r --squash --delete-branch --admin
 check 0 "" 'gh pr merge 20 -R o/r --squash --delete-branch --admin'
 check 0 "" 'gh pr merge 10 -R o/r --squash --admin'
 unset GUARD_GH; rm -rf "$S"
+# recursive grep / sed -i: 2026-12-08, 2278 + 380 calls in 30 days with rg/sd installed
+check 2 "recursive grep" 'grep -rn "foo" src/'
+check 2 "recursive grep" 'grep -R foo .'
+check 2 "recursive grep" 'ls; grep --recursive -l x .'
+check 2 "recursive grep" 'grep -nri foo apps | head'
+check 0 "" 'ps aux | grep node'
+check 0 "" 'grep -n foo file.txt'
+check 0 "" 'rg -n "grep -r" notes.md'
+check 2 "in-place" "sed -i '' 's/a/b/' f.txt"
+check 2 "in-place" "sed -E -i 's/a/b/' f.txt"
+check 2 "in-place" "true && sed -i.bak 's/a/b/' f"
+check 0 "" "sed -n '1,20p' f.txt"
+check 0 "" "echo x | sed 's/x/y/'"
+# 2026-12-08 cold review: flag positions and prefixes the first regex missed
+check 2 "recursive grep" 'grep -n -r foo src/'
+check 2 "recursive grep" 'grep --color=never -r foo .'
+check 2 "recursive grep" 'grep -d recurse foo .'
+check 2 "recursive grep" 'grep --directories=recurse foo .'
+check 2 "recursive grep" '/usr/bin/grep -r foo .'
+check 2 "recursive grep" 'env grep -r foo .'
+check 2 "recursive grep" 'if grep -rq foo .; then echo y; fi'
+check 2 "recursive grep" 'x=$(grep -r foo .)'
+check 2 "recursive grep" 'egrep -r foo .'
+check 2 "recursive grep" 'find . -name x | xargs -0 grep -r foo'
+check 2 "in-place" "sed -e 's/a/b/' -i f.txt"
+check 2 "in-place" "sed --in-place 's/a/b/' f.txt"
+check 2 "in-place" "gsed -i 's/a/b/' f.txt"
+check 2 "in-place" "perl -pi -e 's/a/b/' f.txt"
+check 2 "in-place" "find . -name '*.md' -exec sed -i '' 's/a/b/' {} +"
+# ...and text that only mentions them must pass (commit/PR bodies, quoted args, regexes)
+check 0 "" 'git commit -m "docs (grep -r is banned now)"'
+check 0 "" 'git commit -m "fix; grep -r is gone"'
+check 0 "" 'echo "tip: ls | grep -r foo"'
+check 0 "" "rg -n '(grep -r|sed -i)' notes"
+check 0 "" $'git commit -F - <<\'EOF\'\ngrep -r and sed -i are now blocked\nEOF'
+check 0 "" $'gh pr create --body-file - <<\'EOF\'\nsed -i calls replaced with sd\nEOF'
+check 0 "" 'git grep -r foo'
+check 0 "" "perl -Mstrict -e 'print 1'"
 # unquoted heredoc with backticks: 2026-11-02, markdown backticks ran as commands
 check 2 "unquoted heredoc" $'cat > /tmp/b.md <<EOF\nuse `make check` first\nEOF'
 check 2 "unquoted heredoc" $'gh pr comment 1 --body-file - <<-BODY\nran `ls`\n\tBODY'
