@@ -18,6 +18,8 @@
 #      state folds the foreign diff AND its message into whatever is committed
 #      next. REBASE_HEAD is deliberately not checked: git leaves it behind after
 #      a finished rebase (the main worktree had one with no rebase in progress).
+#   5. Recursive grep (any flag position, env/xargs/-exec prefixes): use rg.
+#   6. In-place edits: sed/gsed -i / --in-place, perl -pi: use Edit or sd.
 set -u
 input=$(cat)
 if command -v jq >/dev/null 2>&1; then
@@ -105,6 +107,20 @@ if matches "$re_commit"; then
         what=$(git -C "$dir" log -1 --format='%h %s' CHERRY_PICK_HEAD 2>/dev/null || echo "unknown commit")
         block "a cherry-pick is in progress in $dir ($what). A plain 'git commit' would fold that foreign diff and its message into your commit. Run 'git cherry-pick --continue' if it is yours, or 'git cherry-pick --abort' if it is not, then commit."
     fi
+fi
+
+# 2026-12-08 harvest of 30 days of transcripts (166k Bash calls): 2278 recursive `grep -r` (walks
+# node_modules/.git, floods context) and 380 `sed -i` (BSD vs GNU flags differ) despite rg/sd installed.
+# guard-bash-tools.py tokenizes, so quoted text and heredoc bodies that only mention these pass. The
+# bash pre-check is a superset of what it detects, so python forks only on candidate commands.
+re_rflag='-[[:alnum:]]*[rR]'
+re_iflag='-[[:alnum:]]*i'
+if [[ $cmd == *grep* && ( $cmd == *rec* || $cmd =~ $re_rflag ) ]] \
+   || [[ ( $cmd == *sed* || $cmd == *perl* ) && $cmd =~ $re_iflag ]]; then
+    case "$(printf '%s' "$cmd" | python3 "$(dirname "$0")/guard-bash-tools.py" 2>/dev/null)" in
+        grep) block "recursive grep. Use 'rg <pattern> <path>' (respects .gitignore, skips node_modules/.git); 'rg --no-config' to include lockfiles, '-uu' for ignored files." ;;
+        sed) block "in-place sed/perl edit (flags differ on macOS vs GNU). Use the Edit tool, or 'sd <find> <replace> <file>' for a mechanical replace." ;;
+    esac
 fi
 
 # 2026-11-02 (S1 war room): an unquoted `<<EOF` heredoc carrying markdown ran its backticks as

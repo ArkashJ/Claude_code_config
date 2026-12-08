@@ -83,19 +83,24 @@ delimiters (`<<'EOF'`; guard-bash blocks an unquoted one whose body holds a back
 
 ## Fast CLI tools — prefer them over slow defaults
 
-`rg`/`fd` to search, `ast-grep` for structural search and rewrites, `sd` over `sed -i`, `difft` to read
-diffs, `ruff` (Python) and `oxlint`/`biome` (JS/TS) as the cheap lint before any E2E, `typos` on changed
-files, `tokei` to size a repo, `dust` for disk, `hyperfine` to back a speed claim, `watchexec` instead
-of a polling loop, `git absorb` to fold fixups. A repo's own configured linter wins over these.
-
 - **`rg`, never `grep`**, including in pipes (`| rg -v test`, `rg -c`); `git grep` only for a rev.
-  `rg` exits 2 when a path is missing (881 such failures in 14 days of history, 2026-12-08):
-  pass only paths you know exist, and read exit 1 as "no match", 2 as a broken command.
+  guard-bash blocks recursive grep and in-place `sed -i` / `perl -pi` (use Edit or `sd`); files by name
+  with `fd`. `rg` reads `~/.config/ripgrep/rc` (smart-case, hidden, lockfiles skipped, lines capped at
+  2000 cols): `rg --no-config` to see lockfiles, `-uu` for gitignored files (rg skips them silently),
+  `rg -o '.{0,80}PAT.{0,80}'` on long-line files. `rg` exits 2 when a path is missing (881 such
+  failures in 14 days of history, 2026-12-08): pass only paths you know exist, and read exit 1 as
+  "no match", 2 as a broken command.
 - **Atuin before re-running.** It records every command with cwd, exit code, duration and output.
   Before re-running a slow or side-effecting command, or asking how something was invoked, query
   it: MCP `atuin_history` / `atuin_output`, or `atuin search --after "1 day ago" -e 1 --format
   '{exit} {duration} {command}'`. Use it to measure friction (failing and slow commands per day)
   instead of guessing.
+- The rest only at their trigger: rewrite a code pattern across files → `ast-grep`; corpus of
+  PDF/docx/xlsx/zip → `rga`; CSV over a few MB → `qsv stats|frequency|search`; before any E2E → the
+  repo's linter, else `ruff` / `oxlint` / `biome`, plus `typos` on changed files; speed claim →
+  `hyperfine`; sizing claim → `tokei`.
+- Merge conflicts: git runs the `mergiraf` syntax-aware driver (it leaves markers where it cannot
+  decide). `rerere` stays off: it replays one worktree's resolution into every lane with no markers.
 
 ## Session and delivery
 
