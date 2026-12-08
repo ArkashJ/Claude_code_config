@@ -1,0 +1,38 @@
+# Home-relative paths synced by commands/bin/dotfiles. "link": $HOME/<path> is a symlink into
+# dotfiles/<path>, so edits land in this repo. "copy": copied both ways (launchd rejects symlinked plists).
+# Never list a file that holds secrets: keys live in the macOS Keychain (see .bashrc), and
+# Codex's config is published only as a redacted example. Client-specific tools stay out (public repo).
+link .bashrc
+link .bash_profile
+link .zshrc
+link .zprofile
+link .zshenv
+link .profile
+link .inputrc
+link .blerc
+link .tmux.conf
+link .gitconfig
+link .config/git
+link .config/starship.toml
+link .config/ghostty
+link .config/nvim
+link .config/fish
+link .config/zed
+link .config/sketchybar
+link .config/mise/config.toml
+link .config/ripgrep/rc
+link .atuin/config.toml
+link .codex/hooks.json
+link .local/bin/brew-daily-upgrade.sh
+link .local/bin/npm-global-upgrade.sh
+link .local/bin/security-weekly.sh
+link .local/bin/vcheck
+link .local/bin/tlc
+link .local/bin/sany
+link .local/bin/pcal
+link .local/bin/tlatex
+copy Library/LaunchAgents/com.arkash.mac-sweep-idle.plist
+copy Library/LaunchAgents/com.arkash.mac-sweep-weekly.plist
+copy Library/LaunchAgents/com.arkash.brew-upgrade.plist
+copy Library/LaunchAgents/com.arkash.npm-global-upgrade.plist
+copy Library/LaunchAgents/com.arkash.security-weekly.plist

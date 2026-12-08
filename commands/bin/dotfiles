@@ -7,7 +7,7 @@
 #   dotfiles check     gitleaks over dotfiles/ (claude-sync refuses to commit on a hit)
 #   dotfiles status    one line per path: linked | differs | missing
 set -uo pipefail
-CFG=${CFG:-$HOME/.claude}; D=$CFG/dotfiles; M=$D/MANIFEST
+CFG=${CFG:-$HOME/.claude}; D=$CFG/dotfiles; M=$D/MANIFEST.txt  # not "MANIFEST": common global gitignores drop that name
 entries() { rg -v '^\s*(#|$)' "$M"; }
 
 capture_one() {
