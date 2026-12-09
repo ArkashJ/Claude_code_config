@@ -376,5 +376,6 @@ to grep only when LSP returns nothing useful.
 - Session commands: `/start` (open a session), `/wrap` (close a session; pair with `harvest`) and
   `/mission` (long autonomous runs, with its own per-phase wrap), `/refute-pr` (cold adversarial PR review).
   `~/.claude/commands/.codex/sync.sh` mirrors those four and `/derive` to Codex and generates `~/.codex/AGENTS.md`
-  from this file (minus the claude-only blocks) plus `commands/.codex/AGENTS.codex-extra`.
+  from this file (minus the claude-only blocks) plus `commands/.codex/AGENTS.codex-extra`. `sync-agy.sh` (run by
+  sync.sh) mirrors the same rules, skills, MCP, subagents and bash guard into Antigravity (`claude-mirror` plugin).
 <!-- claude-only:end -->
