@@ -31,3 +31,5 @@ if [ -L ~/.codex/AGENTS.md ]; then rm ~/.codex/AGENTS.md; fi
 grep -q 'state-rules:begin' ~/.codex/AGENTS.md.tmp || { echo "sync: generated AGENTS.md lost the state-rules block" >&2; exit 1; }
 mv ~/.codex/AGENTS.md.tmp ~/.codex/AGENTS.md
 echo "agents:  ~/.codex/AGENTS.md ($(wc -l < ~/.codex/AGENTS.md | tr -d ' ') lines)"
+# Antigravity gets the same rules, skills, MCP servers and bash guard (see sync-agy.sh).
+sh ./sync-agy.sh

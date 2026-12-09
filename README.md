@@ -44,7 +44,8 @@ install trees) is ignored — see `.gitignore`. This repo is the whole config su
 | `hooks/`                  | `guard-bash.sh` PreToolUse guard (wired in settings) + its self-test     |
 | `CHANGELOG.md`            | Release notes per tag                                                    |
 | `commands/.codex/`        | `sync.sh`: Codex prompts + skills for start/wrap/mission/refute-pr, and  |
-|                           | `~/.codex/AGENTS.md` generated from `CLAUDE.md` + `AGENTS.codex-extra`   |
+|                           | `~/.codex/AGENTS.md` generated from `CLAUDE.md` + `AGENTS.codex-extra`;  |
+|                           | `sync-agy.sh`: the Antigravity `claude-mirror` plugin (see below)        |
 | `rules/`                  | Topic rules pulled into context                                          |
 | `skills/`                 | Skills. Locally-authored ones are real dirs here and `~/.agents/skills/` |
 |                           | links to them (Codex reads `~/.agents`). Third-party installs and skills |
@@ -107,6 +108,13 @@ After that the machine is done: every skill is a real directory under `skills/`,
   and `~/.agents/skills` (Codex-only: Claude uses `commands/*.md`), and writes `~/.codex/AGENTS.md` from
   `AGENTS.codex-extra` + `CLAUDE.md` minus its `<!-- claude-only -->` blocks. Edit the sources, never
   `~/.codex/AGENTS.md`. The other Codex prompts are links made by Automated_QA's `install.sh`.
+- `commands/.codex/sync-agy.sh` (run by `sync.sh`, so every `claude-sync`) mirrors the setup into Antigravity
+  (`agy`) as `~/.gemini/config/plugins/claude-mirror`: rules from `AGENTS.agy-extra` + `CLAUDE.md` minus
+  claude-only blocks (split under agy's 24,000-byte per-file cap) + ponytail's `AGENTS.md` at the active level;
+  atuin and vanta MCP; a `run_command` hook (`agy-guard.sh`) that applies `hooks/guard-bash.sh` and logs to atuin;
+  Claude commands and subagents converted by `agy-convert.py`; SessionStart runs `claude-sync pull` and `wt-clean`.
+  It also links `~/.gemini/config/plugins/ponytail` to the ponytail marketplace checkout and points
+  `~/.gemini/config/skills.json` at `~/.agents/skills`. Edit the sources, never the plugin.
 - `commands/bin/link-skills.sh` (run by every `claude-sync` push/pull/adopt) keeps **one real copy
   per skill**. Claude-authored skills live here and `~/.agents/skills/<n>` links to them; agents-owned
   ones (lock file or own git repo) live in `~/.agents` and `skills/<n>` links there. A replaced copy
