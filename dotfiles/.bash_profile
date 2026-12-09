@@ -3,7 +3,7 @@
 [ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
 
 # >>> Codex installer >>>
-export PATH="/Users/arkashjain/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 # <<< Codex installer <<<
 
 [ -f "$HOME/.atuin/bin/env" ] && . "$HOME/.atuin/bin/env"

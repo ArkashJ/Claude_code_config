@@ -2,20 +2,27 @@
 
 ## Quick start
 
-**Friends and other devs: one command, merged into your setup, never replacing it.**
+**Colleagues and other devs: one command, merged into your setup, never replacing it.** Run it in a
+terminal, or paste it into Claude Code / Codex prefixed with `!`:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/commands/bin/dev-setup | bash
 ```
 
-It installs `dotfiles/Brewfile.dev`: 48 coding, search and formal-methods packages (ripgrep, fd,
-ast-grep, zoxide, atuin, go/node/bun/uv/mise, ruff/biome/oxlint, z3, Dafny, Lean, Ghostty, fonts),
-then TLA+ (`tlc`, `sany`, `pcal`), LemmaScript and `ty`. Security and personal apps (LuLu, WARP,
-macFUSE, osquery, Bitwarden, …) stay out. Config is **merged**: Claude rules go in a separate
-`~/.claude/rules/fast-tools.md` (your `CLAUDE.md` is untouched), shell lines in one marked block in
-`~/.zshrc`/`~/.bashrc`, ripgrep and git settings only where you have none. No hooks, no Claude
-settings. It ends with a report: every tool ok/missing with its version, and what it merged vs left
-as yours. Re-run any time to update. Pushing to this repo is owner-only; fork it to change things.
+- **Installs** `dotfiles/Brewfile.dev` (49 packages): search and read (ripgrep, fd, ast-grep, sd, bat,
+  zoxide, atuin, jq, qsv), git (gh, delta, difftastic, mergiraf, gitleaks), one toolchain per language
+  (go, node + bun, uv + ty, mise), linters (ruff, biome, oxlint, typos), formal methods (z3, Dafny,
+  Lean, plus TLA+ `tlc`/`sany`/`pcal` and LemmaScript), Ghostty, coding fonts and `benmore-cli`. No
+  security or personal apps.
+- **Merges** rules into your agents: `~/.claude/rules/fast-tools.md` and `formal-method.md` (your
+  `CLAUDE.md` is untouched) and one marked block in `~/.codex/AGENTS.md`. The formal-method rule tells
+  the agent when to specify and prove (algorithms, concurrency, money, auth) and when to skip.
+- **Shell**: one marked block in `~/.zshrc`/`~/.bashrc` (PATH, ripgrep config, mise, zoxide, atuin).
+  ripgrep and git settings only where you have none. No hooks, no Claude settings, nothing personal.
+- **Reports** every tool ok/missing with its version, what it merged and what it left as yours.
+  Re-run any time to update; blocks are replaced, never duplicated.
+
+Pushing to this repo is owner-only; fork it to change things.
 
 **Owner, full machine sync:**
 
@@ -91,7 +98,9 @@ claude-sync adopt  # one-time: point an existing ~/.claude at this remote
 3. Tools installed outside Homebrew: `curl -sSfL https://setup.atuin.sh | sh` then `atuin login`;
    `curl -LsSf https://astral.sh/uv/install.sh | sh`; `curl -fsSL https://bun.sh/install | bash`;
    Claude Code and Codex from their installers. The shells start cleanly before these exist.
-4. Secrets (never in this repo): `security add-generic-password -U -a "$USER" -s SHELL_SECRETS_ENV -w 'export K=v; ...'`,
+4. Personal settings (never in this repo): copy `~/.bashrc.local`, `~/.zshrc.local`, `~/.gitconfig.local`
+   and `~/.config/fish/local.fish` from the old machine; the shared files source them if present.
+   Secrets: `security add-generic-password -U -a "$USER" -s SHELL_SECRETS_ENV -w 'export K=v; ...'`,
    same for `BM_API_KEY`, `SENTRY_CLI_TOKEN`, `FORM_CLI_TOKEN`, `ANTHROPIC_API_KEY`; Codex keys go in
    `~/.codex/config.toml` (start from `dotfiles/.codex/config.example.toml`).
 5. Background jobs: `for p in ~/Library/LaunchAgents/com.arkash.*.plist; do launchctl bootstrap gui/$(id -u) "$p"; done`

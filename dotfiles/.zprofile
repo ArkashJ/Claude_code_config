@@ -7,4 +7,4 @@ eval "$(/opt/homebrew/bin/brew shellenv zsh)"
 
 
 # Added by Antigravity CLI installer
-export PATH="/Users/arkashjain/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"

@@ -12,16 +12,6 @@ if [[ $- == *i* && -t 0 && -t 1 && -z "${NO_BLE:-}" && ${BASH_VERSINFO[0]:-0} -g
 fi
 
 # ---------------------------------------------------------------------------
-# Secrets / API keys (carried over from previous ~/.bashrc and fish config)
-# ---------------------------------------------------------------------------
-# Plaintext keys moved to the login Keychain 2026-12-08; ONE lookup (~19 ms) restores them all.
-# Edit: security add-generic-password -U -a arkashjain -s SHELL_SECRETS_ENV -w "export K=v; ..."
-# Atuin recovery phrase: Keychain item ATUIN_KEY_MNEMONIC (never exported).
-eval "$(security find-generic-password -a arkashjain -s SHELL_SECRETS_ENV -w 2>/dev/null)"
-export BM_API_KEY="$(security find-generic-password -a arkashjain -s BM_API_KEY -w 2>/dev/null)"
-export SENTRY_CLI_TOKEN="$(security find-generic-password -a arkashjain -s SENTRY_CLI_TOKEN -w 2>/dev/null)"
-export FORM_CLI_TOKEN="$(security find-generic-password -a arkashjain -s FORM_CLI_TOKEN -w 2>/dev/null)"
-# ---------------------------------------------------------------------------
 # PATH (mirrors fish_add_path / set -gx PATH from config.fish)
 # Helper: add a dir only if it exists and isn't already on PATH.
 # ---------------------------------------------------------------------------
@@ -38,14 +28,7 @@ _append_path()  { [ -d "$1" ] && case ":$PATH:" in *":$1:"*) ;; *) PATH="$PATH:$
 _prepend_path "$HOME/.local/bin"
 _prepend_path "/usr/local/bin"
 _prepend_path "/opt/homebrew/bin"
-_prepend_path "$HOME/miniforge3"            # mirrors fish_add_path ~/miniforge3/
-_append_path  "$HOME/apache-maven-3.9.6/bin"
-_append_path  "/Library/Java/JavaVirtualMachines/jdk-11.0.12.jdk/Contents/Home/bin"
 _append_path  "/Library/Java"
-_append_path  "$HOME/Library/Application Support/Coursier/bin"
-_append_path  "$HOME/.maestro/bin"
-_append_path  "$HOME/.opencap/bin"
-_append_path  "$HOME/.grok/bin"
 
 # Rust / Cargo  (provides ~/.cargo/bin — used by gopls LSP)
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
@@ -62,7 +45,6 @@ if /usr/libexec/java_home -v 21 >/dev/null 2>&1; then
     _append_path "$JAVA_HOME/bin"
 fi
 
-export FLINK_HOME="$HOME/flink-1.18.1"
 export PATH
 
 # ---------------------------------------------------------------------------
@@ -81,8 +63,6 @@ export LESS_TERMCAP_so=$'\e[38;5;246m'
 export LESS_TERMCAP_ue=$'\e[0m'
 export LESS_TERMCAP_us=$'\e[04;38;5;146m'
 
-# Kalshi (was a fish universal var)
-export KALSHI_PRIVATE_KEY_PATH="$HOME/.kalshi/private_key.pem"
 
 # ---------------------------------------------------------------------------
 # Interactive shell behavior (fish-like quality-of-life)
@@ -124,12 +104,8 @@ esac
 alias cat='bat'
 alias c='clear'
 alias e='exit'
-alias dot='cd ~/Documents/dotfiles/'
-alias personal='cd ~/personal/'
 alias venv='source .venv/bin/activate'
 alias tls='tmux ls'
-alias nosleep='sudo pmset -a disablesleep 1'
-alias yessleep='sudo pmset -a disablesleep 0'
 
 if command -v eza >/dev/null 2>&1; then
     # icons + colored output + dirs first + git status column
@@ -152,7 +128,6 @@ export CLICOLOR=1
 export LSCOLORS='ExGxFxdaCxDaDahbadeche'   # BSD ls colors (cyan dirs, etc.)
 
 alias tree="tree -a -I '.git' --prune"
-alias rectangle_height="defaults write com.knollsoft.Rectangle screenEdgeGapTop -int "
 
 # Git
 alias gs='git status'
@@ -278,19 +253,15 @@ if [[ $- == *i* && "$TERM" != "dumb" && -n "$TERM" ]] && command -v starship >/d
 fi
 
 
+# Personal / machine-only settings (keys, client profiles, private aliases): never in this repo.
+[ -f "$HOME/.bashrc.local" ] && . "$HOME/.bashrc.local"
+
 # ble.sh — attach the line editor now that the prompt/tools are configured.
 # Must be the LAST thing in this file.
 [[ ! ${BLE_VERSION-} ]] || ble-attach
 
 
-# >>> grok installer >>>
-export PATH="$HOME/.grok/bin:$PATH"
-[[ -r "$HOME/.grok/completions/bash/grok.bash" ]] && source "$HOME/.grok/completions/bash/grok.bash"
-# <<< grok installer <<<
 
-# Anchor/Spot AWS: permanent IAM key profile (added 2026-08-24).
-# scripts/aws-anchor.sh and deploy/aws/*.sh read this; it defaults to the 1h-SSO Arkash_spot otherwise.
-export ANCHOR_AWS_PROFILE=spot-perm
 
 
 
