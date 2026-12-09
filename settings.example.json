@@ -221,42 +221,32 @@
     "typesafe@typesafe-ai": true,
     "gopls-lsp@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
-    "html-plan@claude-community": false,
     "jdtls-lsp@claude-plugins-official": true,
-    "untangle-codebase@caldo-skills": false,
     "stripe@anthropic-plugin-directory": false,
-    "pyright-lsp@claude-plugins-official": true
+    "pyright-lsp@claude-plugins-official": true,
+    "cc-plugin-easel@builtin": false
   },
   "extraKnownMarketplaces": {
     "ponytail": {
       "source": {
         "source": "github",
         "repo": "DietrichGebert/ponytail"
-      }
+      },
+      "autoUpdate": true
     },
     "typesafe-ai": {
       "source": {
         "source": "github",
         "repo": "typesafe-ai/skills"
-      }
+      },
+      "autoUpdate": true
     },
     "claude-plugins-official": {
       "source": {
         "source": "github",
         "repo": "anthropics/claude-plugins-official"
-      }
-    },
-    "claude-community": {
-      "source": {
-        "source": "github",
-        "repo": "anthropics/claude-plugins-community"
-      }
-    },
-    "caldo-skills": {
-      "source": {
-        "source": "github",
-        "repo": "caldoai/skills"
-      }
+      },
+      "autoUpdate": true
     }
   },
   "outputStyle": "Proactive",

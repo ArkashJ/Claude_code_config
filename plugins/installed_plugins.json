@@ -8,7 +8,11 @@
         "version": "5.3.3",
         "installedAt": "2026-09-16T15:07:31.232Z",
         "lastUpdated": "2026-11-17T17:42:51.519Z",
-        "gitCommitSha": "96608e078b2d5ea607c5c3b8b5a54d1c1fba6846"
+        "gitCommitSha": "96608e078b2d5ea607c5c3b8b5a54d1c1fba6846",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./"
+        }
       }
     ],
     "pr-review-toolkit@claude-plugins-official": [
@@ -24,11 +28,11 @@
     "typesafe@typesafe-ai": [
       {
         "scope": "user",
-        "installPath": "/Users/arkashjain/.claude/plugins/cache/typesafe-ai/typesafe/0.5.7",
-        "version": "0.5.7",
+        "installPath": "/Users/arkashjain/.claude/plugins/cache/typesafe-ai/typesafe/0.6.2",
+        "version": "0.6.2",
         "installedAt": "2026-09-19T18:23:11.623Z",
-        "lastUpdated": "2026-09-19T18:23:11.623Z",
-        "gitCommitSha": "65a39f393687675ce170e6094757de20370365b9",
+        "lastUpdated": "2026-12-09T21:07:22.127Z",
+        "gitCommitSha": "302eea662c54bca6730873fe245bec1d69ebc23d",
         "entryDeclarations": {
           "strict": true,
           "relativeSource": "./"
@@ -64,20 +68,6 @@
         "gitCommitSha": "c447c3207a425bc4e2a0d068435f64b0477ae981"
       }
     ],
-    "html-plan@claude-community": [
-      {
-        "scope": "user",
-        "installPath": "/Users/arkashjain/.claude/plugins/cache/claude-community/html-plan/1.0.0",
-        "version": "1.0.0",
-        "installedAt": "2026-10-06T15:05:32.579Z",
-        "lastUpdated": "2026-10-06T15:05:32.579Z",
-        "gitCommitSha": "f60f0454df3045f724c43c6346ec80bdcc3472b2",
-        "entryDeclarations": {
-          "strict": false,
-          "relativeSource": "./html-plan"
-        }
-      }
-    ],
     "jdtls-lsp@claude-plugins-official": [
       {
         "scope": "user",
@@ -86,23 +76,6 @@
         "installedAt": "2026-10-28T02:21:03.510Z",
         "lastUpdated": "2026-10-28T02:21:03.510Z",
         "gitCommitSha": "f8c5e7a1dcb71b10cb74586224b5401f3de5db28"
-      }
-    ],
-    "untangle-codebase@caldo-skills": [
-      {
-        "scope": "user",
-        "installPath": "/Users/arkashjain/.claude/plugins/cache/caldo-skills/untangle-codebase/f3cf47774975",
-        "version": "f3cf47774975",
-        "installedAt": "2026-11-08T22:47:11.600Z",
-        "lastUpdated": "2026-11-08T22:47:11.600Z",
-        "gitCommitSha": "f3cf47774975a7d9fca45730babf4ff7ad765ada",
-        "entryDeclarations": {
-          "skills": [
-            "./skills/untangle-codebase"
-          ],
-          "strict": false,
-          "relativeSource": "./"
-        }
       }
     ],
     "aws-core@claude-plugins-official": [
