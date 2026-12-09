@@ -113,8 +113,11 @@ After that the machine is done: every skill is a real directory under `skills/`,
   claude-only blocks (split under agy's 24,000-byte per-file cap) + ponytail's `AGENTS.md` at the active level;
   atuin and vanta MCP; a `run_command` hook (`agy-guard.sh`) that applies `hooks/guard-bash.sh` and logs to atuin;
   Claude commands and subagents converted by `agy-convert.py`; SessionStart runs `claude-sync pull` and `wt-clean`.
-  It also links `~/.gemini/config/plugins/ponytail` to the ponytail marketplace checkout and points
-  `~/.gemini/config/skills.json` at `~/.agents/skills`. Edit the sources, never the plugin.
+  Every enabled Claude plugin (ponytail, pr-review-toolkit, typesafe, aws-core) is re-staged with
+  `agy plugin import claude --force` on each sync, since agy has no plugin auto-update; `agy-convert.py` strips
+  the Claude model tiers agy rejects from imported agents. `~/.gemini/config/skills.json` points at
+  `~/.agents/skills`. Antigravity-only plugins (chrome-devtools-plugin, modern-web-guidance-plugin, gemini-api)
+  are installed with `agy plugin install <name>`. Edit the sources, never the plugin.
 - `commands/bin/link-skills.sh` (run by every `claude-sync` push/pull/adopt) keeps **one real copy
   per skill**. Claude-authored skills live here and `~/.agents/skills/<n>` links to them; agents-owned
   ones (lock file or own git repo) live in `~/.agents` and `skills/<n>` links there. A replaced copy

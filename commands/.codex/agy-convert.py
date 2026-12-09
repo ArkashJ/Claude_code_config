@@ -13,8 +13,7 @@ def split(text):
         if k: meta[k.group(1)] = k.group(2).strip().strip('"')
     return meta, m.group(2)
 def q(s): return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
-cmds = sorted(glob.glob(f"{H}/.claude/commands/*.md")) + \
-       sorted(glob.glob(f"{H}/.claude/plugins/cache/claude-plugins-official/pr-review-toolkit/*/commands/*.md"))[-1:]
+cmds = sorted(glob.glob(f"{H}/.claude/commands/*.md"))
 n_s = 0
 for f in cmds:
     name = os.path.basename(f)[:-3]
@@ -29,8 +28,6 @@ TOOLS = {"Read": "read_file", "Glob": "read_file", "Grep": "read_file", "Edit": 
          "Write": "write_file", "Bash": "run_command", "WebSearch": "search_web", "WebFetch": "search_web"}
 ALL = ["read_file", "edit_file", "write_file", "run_command", "manage_task", "search_web"]
 agents = sorted(glob.glob(f"{H}/.claude/agents/*.md"))
-pr = sorted(glob.glob(f"{H}/.claude/plugins/cache/claude-plugins-official/pr-review-toolkit/*/agents"))
-if pr: agents += sorted(glob.glob(pr[-1] + "/*.md"))
 n_a = 0
 os.makedirs(os.path.join(plugin, "agents"), exist_ok=True)
 for f in agents:
@@ -42,4 +39,15 @@ for f in agents:
     open(os.path.join(plugin, "agents", name + ".md"), "w").write(
         f"---\nname: {name}\ndescription: {q(desc[:1000])}\nsubagent: true\nmainAgent: false\ntools: [{', '.join(tools)}]\n---\n\n{body}")
     n_a += 1
+# agy plugin import claude copies Claude's "model: opus|sonnet|haiku" into agents, and agy rejects those tiers
+# (the loader skips the agent). Strip the line from every imported plugin's agents.
+n_m = 0
+for f in glob.glob(os.path.join(os.path.dirname(plugin), "*", "agents", "*.md")):
+    t = open(f).read()
+    meta_end = t.find("\n---", 4)
+    if t.startswith("---\n") and meta_end > 0:
+        head = re.sub(r"(?m)^model:\s*(opus|sonnet|haiku|inherit)\s*\n", "", t[:meta_end + 1])
+        if head != t[:meta_end + 1]:
+            open(f, "w").write(head + t[meta_end + 1:]); n_m += 1
+print(f"stripped model tiers from {n_m} imported agents")
 print(f"converted {n_s} commands -> skills, {n_a} subagents")

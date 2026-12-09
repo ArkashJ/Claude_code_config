@@ -29,12 +29,17 @@ grep -q 'state-rules:begin' "$body" || { echo "sync-agy: CLAUDE.md lost the stat
 { printf '%s\n' "$front"; awk '/^## State and invalid-state rules/{exit} {print}' "$body"; } > "$P/rules/10-claude-core.md"
 { printf '%s\n' "$front"; awk '/^## State and invalid-state rules/{p=1} p' "$body"; } > "$P/rules/20-claude-state-method-hygiene.md"
 rm -f "$body"
-# Ponytail: the Claude marketplace checkout is itself a native agy plugin (plugin.json, skills/, commands/);
-# link it so Claude's marketplace refresh updates both. Its always-on ruleset (AGENTS.md) is not under rules/,
-# so it is mirrored here with the level Claude currently runs.
+# Claude plugins (ponytail, pr-review-toolkit, typesafe, aws-core, ...): agy's own importer re-stages every
+# enabled user-scope Claude plugin into ~/.gemini/config/plugins/<name>. agy has no plugin auto-update, so
+# re-importing on every sync is what carries Claude's auto-updates across. LSP plugins import empty (agy has
+# its own language servers).
+if command -v agy >/dev/null 2>&1; then
+  [ -L ~/.gemini/config/plugins/ponytail ] && rm ~/.gemini/config/plugins/ponytail
+  agy plugin import claude --force >/dev/null 2>&1 || echo "sync-agy: agy plugin import claude failed" >&2
+fi
+# Ponytail's always-on ruleset (AGENTS.md) is not shipped as a rule, so mirror it with Claude's active level.
 PT=~/.claude/plugins/marketplaces/ponytail
-if [ -f "$PT/plugin.json" ]; then
-  ln -sfn "$PT" ~/.gemini/config/plugins/ponytail
+if [ -f "$PT/AGENTS.md" ]; then
   lvl=$(cat ~/.claude/.ponytail-active 2>/dev/null || echo full)
   { printf '%s\n' "$front"; cat "$PT/AGENTS.md"; printf '\nActive ponytail level: %s (mirrored from ~/.claude/.ponytail-active).\n' "$lvl"; } > "$P/rules/30-ponytail.md"
 fi
