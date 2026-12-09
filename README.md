@@ -11,8 +11,21 @@ curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/dot
 brew bundle --file /tmp/Brewfile   # a package that fails is reported at the end; the rest still install
 ```
 
-Want the rules too? Copy only the rulebook (it replaces yours, so back it up first):
-`curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/CLAUDE.md -o ~/.claude/CLAUDE.md`.
+Make Claude use them (`rg` over grep, `fd`, narrow reads, LSP, atuin: fewer tokens per task). This adds
+one rules file next to yours and keeps your own `CLAUDE.md`:
+
+```sh
+mkdir -p ~/.claude/rules ~/.config/ripgrep
+curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/CLAUDE.md \
+  | awk '/^## Fast CLI tools/{p=1} p&&/^## Session/{exit} p' > ~/.claude/rules/fast-tools.md
+curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/dotfiles/.config/ripgrep/rc -o ~/.config/ripgrep/rc
+cat >> ~/.zshrc <<'EOF'   # or ~/.bashrc
+export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/rc"   # smart-case, skip lockfiles, cap long lines
+eval "$(zoxide init zsh)"; eval "$(atuin init zsh)"      # z <dir> jumps; atuin records history
+EOF
+```
+
+Re-run the `awk` line to pick up rule updates. Pushing to this repo is owner-only; fork it to change things.
 Skip `claude-sync adopt`: it is the owner's full sync and replaces your shell, git, editor and
 Claude settings with symlinks into this repo (old files go to `~/dotfiles-backup-<ts>/`).
 
