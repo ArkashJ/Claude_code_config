@@ -2,9 +2,24 @@
 
 ## Quick start
 
+**Friends and other devs: install the tools, leave your setup alone.** This installs every
+Homebrew formula and cask (Ghostty, fonts, LuLu, ngrok, …) plus the Go/cargo/uv/npm tools, and
+touches nothing else: no hooks, no settings, no shell files.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/dotfiles/Brewfile -o /tmp/Brewfile
+brew bundle --file /tmp/Brewfile   # a package that fails is reported at the end; the rest still install
+```
+
+Want the rules too? Copy only the rulebook (it replaces yours, so back it up first):
+`curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/CLAUDE.md -o ~/.claude/CLAUDE.md`.
+Skip `claude-sync adopt`: it is the owner's full sync and replaces your shell, git, editor and
+Claude settings with symlinks into this repo (old files go to `~/dotfiles-backup-<ts>/`).
+
+**Owner, full machine sync:**
+
 ```sh
 curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/commands/bin/claude-sync | sh -s adopt
-brew install ripgrep fd ast-grep sd difftastic jq atuin hyperfine   # tools CLAUDE.md expects
 ```
 
 Then start `claude` in any repo. `CLAUDE.md` is the rulebook, `hooks/guard-bash.sh` blocks
