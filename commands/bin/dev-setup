@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# dev-setup: install the coding/search/formal-methods toolchain and MERGE its config into yours.
+#   curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/commands/bin/dev-setup | bash
+# Never replaces your files: rules go in a separate file, shell lines in one marked block, and
+# ripgrep / git settings only where you have none. No hooks, no Claude settings. Re-run to update.
+# Ends with a session report. DEV_SETUP_SKIP_INSTALL=1 skips installs (config merge + report only).
+set -u
+RAW=https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main
+here=$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)
+fetch() { if [ -f "$here/../../$1" ]; then cat "$here/../../$1"; else curl -fsSL "$RAW/$1"; fi; }
+merged=(); kept=(); failed=()
+command -v brew >/dev/null || { echo "Homebrew missing: https://brew.sh, then re-run." >&2; exit 1; }
+export PATH="$HOME/.local/bin:$HOME/.elan/bin:$HOME/.bun/bin:/opt/homebrew/bin:$PATH"
+owner=0; [ "$(readlink "$HOME/.bashrc" 2>/dev/null)" = "$HOME/.claude/dotfiles/.bashrc" ] && owner=1
+
+if [ "${DEV_SETUP_SKIP_INSTALL:-0}" != 1 ]; then
+  bf=$(mktemp); fetch dotfiles/Brewfile.dev > "$bf"
+  echo "==> brew bundle ($(rg -c '^(brew|cask) ' "$bf" 2>/dev/null || grep -cE '^(brew|cask) ' "$bf") packages)"
+  brew bundle --file "$bf" || failed+=("brew bundle: see messages above")
+  rm -f "$bf"
+  uv tool install -q ty 2>/dev/null || uv tool upgrade -q ty >/dev/null 2>&1 || failed+=("ty (uv tool install ty)")
+  bun add -g lemmascript >/dev/null 2>&1 || failed+=("lemmascript (bun add -g lemmascript)")
+  [ -x "$HOME/.elan/bin/lean" ] || elan-init -y --default-toolchain stable --no-modify-path >/dev/null 2>&1 || failed+=("lean (elan-init -y)")
+  # TLA+ tools: one jar + four wrappers
+  T="$HOME/.local/share/tlaplus"; mkdir -p "$T" "$HOME/.local/bin"
+  curl -fsSL -o "$T/tla2tools.jar.new" https://github.com/tlaplus/tlaplus/releases/latest/download/tla2tools.jar \
+    && mv "$T/tla2tools.jar.new" "$T/tla2tools.jar" || failed+=("tla2tools.jar download")
+  JAVA="$(brew --prefix openjdk 2>/dev/null)/bin/java"
+  for w in tlc:tlc2.TLC sany:tla2sany.SANY pcal:pcal.trans tlatex:tla2tex.TLA; do
+    n=${w%%:*}; f="$HOME/.local/bin/$n"
+    [ -e "$f" ] && ! grep -q tla2tools "$f" && { kept+=("~/.local/bin/$n (yours, not replaced)"); continue; }
+    printf '#!/bin/sh\nexec "%s" -XX:+UseParallelGC -cp "$HOME/.local/share/tlaplus/tla2tools.jar" %s "$@"\n' "$JAVA" "${w#*:}" > "$f"
+    chmod +x "$f"
+  done
+fi
+
+if [ "$owner" = 1 ]; then
+  kept+=("config merge skipped: this machine runs the owner's full sync")
+else
+  # Claude rules: one extra file; your CLAUDE.md is untouched.
+  mkdir -p "$HOME/.claude/rules"
+  fetch CLAUDE.md | awk '/^## Fast CLI tools/{p=1} p&&/^## Session/{exit} p' > "$HOME/.claude/rules/fast-tools.md"
+  merged+=("~/.claude/rules/fast-tools.md ($(wc -l < "$HOME/.claude/rules/fast-tools.md" | tr -d ' ') lines: rg, fd, LSP, toolchains, formal tools)")
+  if [ -e "$HOME/.config/ripgrep/rc" ]; then kept+=("~/.config/ripgrep/rc (yours)")
+  else mkdir -p "$HOME/.config/ripgrep"; fetch dotfiles/.config/ripgrep/rc > "$HOME/.config/ripgrep/rc"; merged+=("~/.config/ripgrep/rc"); fi
+  # One marked block per shell rc, replaced on re-run.
+  for sh in zsh bash; do
+    rc="$HOME/.${sh}rc"; [ "$sh" = zsh ] || [ -f "$rc" ] || continue
+    touch "$rc"
+    awk '/^# >>> dev-setup >>>/{s=1} !s{print} /^# <<< dev-setup <<</{s=0}' "$rc" > "$rc.tmp" && mv "$rc.tmp" "$rc"
+    cat >> "$rc" <<EOF
+# >>> dev-setup >>> (managed by dev-setup; edit outside this block)
+export PATH="\$HOME/.local/bin:\$HOME/.elan/bin:\$HOME/.bun/bin:\$PATH"
+export RIPGREP_CONFIG_PATH="\$HOME/.config/ripgrep/rc"
+command -v mise >/dev/null && eval "\$(mise activate $sh)"
+command -v zoxide >/dev/null && eval "\$(zoxide init $sh)"
+command -v atuin >/dev/null && eval "\$(atuin init $sh)"
+# <<< dev-setup <<<
+EOF
+    merged+=("~/.${sh}rc: dev-setup block (PATH, rg config, mise, zoxide, atuin)")
+  done
+  # git: syntax-aware merges, only if you have no attributes file of your own.
+  if [ -z "$(git config --global core.attributesfile)" ] && command -v mergiraf >/dev/null; then
+    mkdir -p "$HOME/.config/git"; mergiraf languages --gitattributes > "$HOME/.config/git/attributes"
+    git config --global core.attributesfile "$HOME/.config/git/attributes"
+    git config --global merge.mergiraf.name mergiraf
+    git config --global merge.mergiraf.driver 'mergiraf merge --git %O %A %B -s %S -x %X -y %Y -p %P -l %L'
+    merged+=("git: mergiraf merge driver")
+  else kept+=("git attributes (yours)"); fi
+fi
+
+# ---- session report ----
+echo; echo "==================== dev-setup report ===================="
+ok=0; miss=0
+row() { local v; if v=$("$@" 2>/dev/null | head -1) && [ -n "$v" ]; then printf '  ok    %-11s %s\n' "$1" "${v:0:48}"; ok=$((ok+1)); else printf '  MISS  %s\n' "$1"; miss=$((miss+1)); fi; }
+echo "search/read:"; for t in rg rga fd ast-grep sd bat eza fzf zoxide atuin jq yq qsv tokei dust; do row $t --version; done
+echo "git:";         for t in gh delta difft git-absorb mergiraf gitleaks lazygit; do row $t --version; done
+echo "languages:";   row go version; for t in node bun uv mise ty; do row $t --version; done
+echo "lint/measure:"; for t in ruff biome oxlint typos shellcheck hyperfine watchexec just; do row $t --version; done
+echo "formal:";      row z3 --version; row dafny --version; row lean --version
+                     command -v lsc >/dev/null && { echo "  ok    lsc         lemmascript"; ok=$((ok+1)); } || { echo "  MISS  lsc"; miss=$((miss+1)); }
+                     row "$(brew --prefix openjdk 2>/dev/null)/bin/java" --version; [ -f "$HOME/.local/share/tlaplus/tla2tools.jar" ] && { echo "  ok    tlc         tla2tools.jar"; ok=$((ok+1)); } || { echo "  MISS  tlc"; miss=$((miss+1)); }
+echo "apps:"; for c in ghostty font-jetbrains-mono font-hack-nerd-font; do brew list --cask "$c" >/dev/null 2>&1 && { echo "  ok    $c"; ok=$((ok+1)); } || { echo "  MISS  $c"; miss=$((miss+1)); }; done
+echo; echo "merged into your config:"; [ ${#merged[@]} -gt 0 ] && printf '  + %s\n' "${merged[@]}" || echo "  (nothing)"
+[ ${#kept[@]} -gt 0 ] && { echo "left as yours:"; printf '  = %s\n' "${kept[@]}"; }
+[ ${#failed[@]} -gt 0 ] && { echo "failed:"; printf '  ! %s\n' "${failed[@]}"; }
+echo; echo "$ok ok, $miss missing. Open a new terminal (or: exec \$SHELL) to load the shell block."
+echo "=========================================================="

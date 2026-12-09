@@ -2,32 +2,20 @@
 
 ## Quick start
 
-**Friends and other devs: install the tools, leave your setup alone.** This installs every
-Homebrew formula and cask (Ghostty, fonts, LuLu, ngrok, …) plus the Go/cargo/uv/npm tools, and
-touches nothing else: no hooks, no settings, no shell files.
+**Friends and other devs: one command, merged into your setup, never replacing it.**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/dotfiles/Brewfile -o /tmp/Brewfile
-brew bundle --file /tmp/Brewfile   # a package that fails is reported at the end; the rest still install
+curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/commands/bin/dev-setup | bash
 ```
 
-Make Claude use them (`rg` over grep, `fd`, narrow reads, LSP, atuin: fewer tokens per task). This adds
-one rules file next to yours and keeps your own `CLAUDE.md`:
-
-```sh
-mkdir -p ~/.claude/rules ~/.config/ripgrep
-curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/CLAUDE.md \
-  | awk '/^## Fast CLI tools/{p=1} p&&/^## Session/{exit} p' > ~/.claude/rules/fast-tools.md
-curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/dotfiles/.config/ripgrep/rc -o ~/.config/ripgrep/rc
-cat >> ~/.zshrc <<'EOF'   # or ~/.bashrc
-export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/rc"   # smart-case, skip lockfiles, cap long lines
-eval "$(zoxide init zsh)"; eval "$(atuin init zsh)"      # z <dir> jumps; atuin records history
-EOF
-```
-
-Re-run the `awk` line to pick up rule updates. Pushing to this repo is owner-only; fork it to change things.
-Skip `claude-sync adopt`: it is the owner's full sync and replaces your shell, git, editor and
-Claude settings with symlinks into this repo (old files go to `~/dotfiles-backup-<ts>/`).
+It installs `dotfiles/Brewfile.dev`: 48 coding, search and formal-methods packages (ripgrep, fd,
+ast-grep, zoxide, atuin, go/node/bun/uv/mise, ruff/biome/oxlint, z3, Dafny, Lean, Ghostty, fonts),
+then TLA+ (`tlc`, `sany`, `pcal`), LemmaScript and `ty`. Security and personal apps (LuLu, WARP,
+macFUSE, osquery, Bitwarden, …) stay out. Config is **merged**: Claude rules go in a separate
+`~/.claude/rules/fast-tools.md` (your `CLAUDE.md` is untouched), shell lines in one marked block in
+`~/.zshrc`/`~/.bashrc`, ripgrep and git settings only where you have none. No hooks, no Claude
+settings. It ends with a report: every tool ok/missing with its version, and what it merged vs left
+as yours. Re-run any time to update. Pushing to this repo is owner-only; fork it to change things.
 
 **Owner, full machine sync:**
 
@@ -97,7 +85,8 @@ claude-sync adopt  # one-time: point an existing ~/.claude at this remote
 
 1. `curl -fsSL https://raw.githubusercontent.com/ArkashJ/Claude_code_config/main/commands/bin/claude-sync | sh -s adopt`
    (links CLAUDE.md, skills, hooks, and every dotfile; old files go to `~/dotfiles-backup-<ts>/`)
-2. `brew bundle --file ~/.claude/dotfiles/Brewfile` (every formula, cask, VS Code/Go/cargo tool), then
+2. `brew bundle --file ~/.claude/dotfiles/Brewfile`, then `~/.claude/commands/bin/dev-setup` for TLA+, Lean,
+   LemmaScript and `ty` (it detects the full sync and skips its config merge) (every formula, cask, VS Code/Go/cargo tool), then
    `mise trust ~/.config/mise/config.toml` if mise warns (the shells set `MISE_TRUSTED_CONFIG_PATHS`)
 3. Tools installed outside Homebrew: `curl -sSfL https://setup.atuin.sh | sh` then `atuin login`;
    `curl -LsSf https://astral.sh/uv/install.sh | sh`; `curl -fsSL https://bun.sh/install | bash`;
