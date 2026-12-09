@@ -5,7 +5,7 @@
       "repo": "anthropics/claude-plugins-official"
     },
     "installLocation": "/Users/arkashjain/.claude/plugins/marketplaces/claude-plugins-official",
-    "lastUpdated": "2026-12-09T21:08:30.365Z",
+    "lastUpdated": "2026-12-09T22:33:59.308Z",
     "autoUpdate": true
   },
   "ponytail": {
@@ -14,7 +14,7 @@
       "repo": "DietrichGebert/ponytail"
     },
     "installLocation": "/Users/arkashjain/.claude/plugins/marketplaces/ponytail",
-    "lastUpdated": "2026-12-09T21:08:35.533Z",
+    "lastUpdated": "2026-12-09T22:34:08.887Z",
     "autoUpdate": true
   },
   "typesafe-ai": {
@@ -23,7 +23,7 @@
       "repo": "typesafe-ai/skills"
     },
     "installLocation": "/Users/arkashjain/.claude/plugins/marketplaces/typesafe-ai",
-    "lastUpdated": "2026-12-09T21:08:37.031Z",
+    "lastUpdated": "2026-12-09T22:34:06.775Z",
     "autoUpdate": true
   }
 }

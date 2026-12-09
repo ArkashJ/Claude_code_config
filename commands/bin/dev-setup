@@ -37,10 +37,24 @@ fi
 if [ "$owner" = 1 ]; then
   kept+=("config merge skipped: this machine runs the owner's full sync")
 else
-  # Claude rules: one extra file; your CLAUDE.md is untouched.
+  # Rules: two sections of the owner's CLAUDE.md. Claude gets separate files in ~/.claude/rules
+  # (your CLAUDE.md is untouched); Codex gets one marked block in ~/.codex/AGENTS.md.
   mkdir -p "$HOME/.claude/rules"
-  fetch CLAUDE.md | awk '/^## Fast CLI tools/{p=1} p&&/^## Session/{exit} p' > "$HOME/.claude/rules/fast-tools.md"
-  merged+=("~/.claude/rules/fast-tools.md ($(wc -l < "$HOME/.claude/rules/fast-tools.md" | tr -d ' ') lines: rg, fd, LSP, toolchains, formal tools)")
+  src=$(mktemp); fetch CLAUDE.md > "$src"
+  awk '/^## Fast CLI tools/{p=1} p&&/^## Session/{exit} p' "$src" > "$HOME/.claude/rules/fast-tools.md"
+  awk '/^## Formal method/{p=1} p&&/^## Repo hygiene/{exit} p' "$src" > "$HOME/.claude/rules/formal-method.md"
+  rm -f "$src"
+  for r in fast-tools formal-method; do
+    merged+=("~/.claude/rules/$r.md ($(wc -l < "$HOME/.claude/rules/$r.md" | tr -d ' ') lines)")
+  done
+  if [ -d "$HOME/.codex" ]; then
+    a="$HOME/.codex/AGENTS.md"; touch "$a"
+    awk '/^<!-- >>> dev-setup >>>/{s=1} !s{print} /^<!-- <<< dev-setup <<< -->/{s=0}' "$a" > "$a.tmp" && mv "$a.tmp" "$a"
+    { echo '<!-- >>> dev-setup >>> (managed by dev-setup; edit outside this block) -->'
+      cat "$HOME/.claude/rules/fast-tools.md" "$HOME/.claude/rules/formal-method.md"
+      echo '<!-- <<< dev-setup <<< -->'; } >> "$a"
+    merged+=("~/.codex/AGENTS.md: dev-setup block (same two rule sections)")
+  fi
   if [ -e "$HOME/.config/ripgrep/rc" ]; then kept+=("~/.config/ripgrep/rc (yours)")
   else mkdir -p "$HOME/.config/ripgrep"; fetch dotfiles/.config/ripgrep/rc > "$HOME/.config/ripgrep/rc"; merged+=("~/.config/ripgrep/rc"); fi
   # One marked block per shell rc, replaced on re-run.
@@ -80,7 +94,7 @@ echo "lint/measure:"; for t in ruff biome oxlint typos shellcheck hyperfine watc
 echo "formal:";      row z3 --version; row dafny --version; row lean --version
                      command -v lsc >/dev/null && { echo "  ok    lsc         lemmascript"; ok=$((ok+1)); } || { echo "  MISS  lsc"; miss=$((miss+1)); }
                      row "$(brew --prefix openjdk 2>/dev/null)/bin/java" --version; [ -f "$HOME/.local/share/tlaplus/tla2tools.jar" ] && { echo "  ok    tlc         tla2tools.jar"; ok=$((ok+1)); } || { echo "  MISS  tlc"; miss=$((miss+1)); }
-echo "apps:"; for c in ghostty font-jetbrains-mono font-hack-nerd-font; do brew list --cask "$c" >/dev/null 2>&1 && { echo "  ok    $c"; ok=$((ok+1)); } || { echo "  MISS  $c"; miss=$((miss+1)); }; done
+echo "apps:"; for c in ghostty font-jetbrains-mono font-hack-nerd-font benmore-cli; do brew list --cask "$c" >/dev/null 2>&1 && { echo "  ok    $c"; ok=$((ok+1)); } || { echo "  MISS  $c"; miss=$((miss+1)); }; done
 echo; echo "merged into your config:"; [ ${#merged[@]} -gt 0 ] && printf '  + %s\n' "${merged[@]}" || echo "  (nothing)"
 [ ${#kept[@]} -gt 0 ] && { echo "left as yours:"; printf '  = %s\n' "${kept[@]}"; }
 [ ${#failed[@]} -gt 0 ] && { echo "failed:"; printf '  ! %s\n' "${failed[@]}"; }

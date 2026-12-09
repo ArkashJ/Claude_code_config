@@ -48,6 +48,9 @@ brew "z3"
 brew "dafny"
 brew "elan-init"
 brew "openjdk"
+# Benmore platform CLI
+tap "benmore-studio/benmore", trusted: { formulae: ["benmore"], casks: ["benmore"] }
+cask "benmore-studio/benmore/benmore-cli", trusted: true
 # shell + terminal
 brew "starship"
 brew "neovim"

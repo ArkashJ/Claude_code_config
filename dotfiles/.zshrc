@@ -43,9 +43,6 @@ command -v starship >/dev/null && eval "$(starship init zsh)"
 export PATH="$HOME/.local/bin:$PATH"
 
 
-# Anchor/Spot AWS: permanent IAM key profile (added 2026-08-24).
-# scripts/aws-anchor.sh and deploy/aws/*.sh read this; it defaults to the 1h-SSO Arkash_spot otherwise.
-export ANCHOR_AWS_PROFILE=spot-perm
 
 
 
@@ -60,3 +57,6 @@ path=($HOME/.elan/bin $path)  # lean/lake via elan
 typeset -U path  # drop duplicate PATH entries
 
 export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/rc"
+
+# Personal / machine-only settings: never in this repo.
+[ -f "$HOME/.zshrc.local" ] && . "$HOME/.zshrc.local"

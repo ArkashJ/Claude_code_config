@@ -19,6 +19,8 @@
 !/rules/
 !/skills/
 !/dotfiles/
+/dotfiles/.config/fish/local.fish
+/dotfiles/.config/fish/fish_variables
 
 # plugins/ is a large install tree; only the manifests are portable.
 !/plugins/

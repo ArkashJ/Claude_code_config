@@ -1,10 +1,7 @@
 fish_add_path ~/.local/bin
 fish_add_path /usr/local/bin
 source "$HOME/.cargo/env.fish"
-fish_add_path /Users/arkashjain/miniforge3/
 fish_add_path /opt/homebrew/bin
-fish_add_path /Users/arkashjain/apache-maven-3.9.6/bin
-fish_add_path /Library/Java/JavaVirtualMachines/jdk-11.0.12.jdk/Contents/Home/bin
 fish_add_path /Library/Java
 
 abbr -a cat 'bat'
@@ -170,20 +167,13 @@ end
 test -e {$HOME}/.iterm2_shell_integration.fish ; and source {$HOME}/.iterm2_shell_integration.fish
 
 
-# >>> coursier install directory >>>
-set -gx PATH "$PATH:/Users/arkashjain/Library/Application Support/Coursier/bin"
-# <<< coursier install directory <<<
 #
 
 
-set -gx PATH "$HOME/miniforge3/bin:$PATH"
-set -gx PATH "$PATH:/Users/arkashjain/.local/bin"
+set -gx PATH "$PATH:$HOME/.local/bin"
 set -gx PATH "$PATH:/usr/local/bin"
 set -gx PATH "$PATH:/opt/homebrew/bin"
 
-# adding maven to path
-set -gx PATH "$PATH:/Users/arkashjain/apache-maven-3.9.6/bin"
-set -gx ANTHROPIC_API_KEY (security find-generic-password -a arkashjain -s ANTHROPIC_API_KEY -w 2>/dev/null)
 
 # Java 21 — required by Maestro (needs JDK 17+)
 set --export JAVA_HOME (/usr/libexec/java_home -v 21)
@@ -192,23 +182,8 @@ set -gx PATH "$PATH:$JAVA_HOME/bin"
 
 direnv hook fish | source
 
-set --export FLINK_HOME /Users/arkashjain/flink-1.18.1
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f '/Users/arkashjain/google-cloud-sdk/path.fish.inc' ]; . '/Users/arkashjain/google-cloud-sdk/path.fish.inc'; end
 
 
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-if test -f /Users/arkashjain/miniforge3/bin/conda
-    eval /Users/arkashjain/miniforge3/bin/conda "shell.fish" "hook" $argv | source
-else
-    if test -f "/Users/arkashjain/miniforge3/etc/fish/conf.d/conda.fish"
-        . "/Users/arkashjain/miniforge3/etc/fish/conf.d/conda.fish"
-    else
-        set -x PATH "/Users/arkashjain/miniforge3/bin" $PATH
-    end
-end
-# <<< conda initialize <<<
 
 
 
@@ -216,14 +191,12 @@ end
 set --export BUN_INSTALL "$HOME/.bun"
 set --export PATH $BUN_INSTALL/bin $PATH
 
-# >>> grok installer >>>
-fish_add_path $HOME/.grok/bin
-# <<< grok installer <<<
 
 
-# Added by Antigravity CLI installer
-set -gx PATH "/Users/arkashjain/.local/bin" $PATH
 
 if status is-interactive
     atuin init fish | source
 end
+
+# Personal / machine-only settings: never in this repo.
+test -f ~/.config/fish/local.fish; and source ~/.config/fish/local.fish
